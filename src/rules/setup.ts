@@ -7,7 +7,10 @@ export type DevCard = "knight" | "victoryPoint" | "roadBuilding" | "yearOfPlenty
 
 /** Plain JSON so the server can store it as is. Players are 0..N-1. */
 export type Game = {
-  /** "roll" → "build" → next player's "roll"; a 7 goes "roll" → "discard" (if anyone must) → "storm" → "build". */
+  /**
+   * "roll" → "build" → next player's "roll"; a 7 goes "roll" → "discard" (if anyone must) → "storm" → "build".
+   * A Сонце goes to "storm", then back to "roll" or "build".
+   */
   phase: "setup" | "roll" | "discard" | "storm" | "build" | "over";
   /** The player whose move it is; when "over", the winner. */
   current: number;

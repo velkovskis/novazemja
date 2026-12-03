@@ -99,7 +99,7 @@ describe("playing a Развојна карта", () => {
     game.devCards[0] = ["yearOfPlenty", "knight"];
     expect(() => playYearOfPlenty(game, 0, ["wood", "ore"])).toThrow("Not the time to play that card");
     playKnight(game, 0);
-    expect(game.phase).toBe("storm");
+    expect(game).toMatchObject({ phase: "storm" });
   });
 });
 
@@ -113,13 +113,13 @@ describe("Сонце", () => {
     game.hands[1] = { ...empty, wood: 9 };
 
     playKnight(game, 0);
-    expect(game.toDiscard).toEqual([0, 0, 0]);
+    expect(game).toMatchObject({ phase: "storm", toDiscard: [0, 0, 0] });
     moveStorm(game, 0, "Пелагонија", 1, () => 0);
     expect(game.hands[0]).toEqual({ ...empty, wood: 1 });
     expect(game.hands[1]).toEqual({ ...empty, wood: 8 });
     expect(game).toMatchObject({ phase: "roll", storm: "Пелагонија", knights: [1, 0, 0] });
     roll(game, 0, [1, 2]);
-    expect(game.phase).toBe("build");
+    expect(game).toMatchObject({ phase: "build" });
   });
 
   test("after rolling, the turn goes on", () => {
