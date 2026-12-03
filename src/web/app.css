@@ -1,0 +1,365 @@
+:root {
+  --font: "Fira Sans Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
+  --ground: oklch(0.965 0.008 100);
+  --plate: oklch(0.995 0.003 100);
+  --ink: oklch(0.24 0.02 250);
+  --ink-soft: oklch(0.42 0.02 250);
+  --line: oklch(0.24 0.02 250 / 0.18);
+  --blaze: oklch(0.55 0.2 27);
+  --blaze-deep: oklch(0.47 0.18 27);
+  --wood: oklch(0.7 0.085 155);
+  --wool: oklch(0.86 0.09 125);
+  --wheat: oklch(0.86 0.12 88);
+  --marble: oklch(0.885 0.018 255);
+  --ore: oklch(0.72 0.085 48);
+  --lake: oklch(0.8 0.07 228);
+  --storm: oklch(0.36 0.03 260);
+  --bolt: oklch(0.88 0.16 95);
+
+  color-scheme: light;
+  font-family: var(--font);
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--ground);
+  -webkit-text-size-adjust: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+::selection {
+  background: oklch(0.55 0.2 27 / 0.22);
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+[data-terrain="wood"] { --terrain: var(--wood); }
+[data-terrain="wool"] { --terrain: var(--wool); }
+[data-terrain="wheat"] { --terrain: var(--wheat); }
+[data-terrain="marble"] { --terrain: var(--marble); }
+[data-terrain="ore"] { --terrain: var(--ore); }
+[data-terrain="lake"] { --terrain: var(--lake); }
+
+/* Page */
+
+.app {
+  min-height: 100dvh;
+  max-width: 80rem;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem max(1rem, env(safe-area-inset-right)) 0.25rem max(1rem, env(safe-area-inset-left));
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.app-header button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--plate);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background-color 150ms ease-out;
+}
+
+.app-header button:hover {
+  background: oklch(0.24 0.02 250 / 0.06);
+}
+
+.app-header button:active {
+  background: oklch(0.24 0.02 250 / 0.12);
+}
+
+.app-main {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  padding: 0 0 1.5rem;
+}
+
+@media (min-width: 60rem) {
+  .app-main {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    align-items: start;
+    gap: 2rem;
+    padding: 0 2rem 2rem 1rem;
+  }
+
+  .app-main .board {
+    max-height: calc(100dvh - 4.5rem);
+  }
+
+  .app-main .fact {
+    position: sticky;
+    top: 1rem;
+    margin: 1rem 0 0;
+  }
+}
+
+/* Board */
+
+.board {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--font);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.field {
+  outline: none;
+}
+
+.field[role="button"] {
+  cursor: pointer;
+}
+
+.field-shape {
+  fill: var(--terrain);
+  stroke: var(--terrain);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  transition: fill 150ms ease-out;
+}
+
+.field:has([data-storm]) .field-shape {
+  fill: color-mix(in oklch, var(--terrain), var(--storm) 22%);
+}
+
+@media (hover: hover) {
+  .field[role="button"]:hover .field-shape {
+    fill: color-mix(in oklch, var(--terrain), white 22%);
+  }
+}
+
+.field:focus-visible .field-shape {
+  stroke: var(--ink);
+  stroke-width: 5;
+  stroke-dasharray: 14 10;
+}
+
+.field-selected {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 9;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.field-name {
+  text-anchor: middle;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.glyph {
+  fill: none;
+  stroke: oklch(0.24 0.02 250 / 0.62);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.token circle {
+  fill: var(--plate);
+  stroke: var(--blaze);
+  stroke-width: 7;
+}
+
+.token text {
+  text-anchor: middle;
+  font-size: 38px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  fill: var(--ink);
+}
+
+.token-hot circle {
+  fill: var(--blaze);
+  stroke: var(--blaze-deep);
+}
+
+.token-hot text {
+  fill: white;
+}
+
+.storm {
+  pointer-events: none;
+}
+
+.storm-cloud {
+  fill: var(--storm);
+}
+
+.storm-bolt {
+  fill: var(--bolt);
+}
+
+.port-barrier,
+.port-barrier-stripes {
+  stroke-width: 12;
+  stroke-linecap: butt;
+}
+
+.port-barrier {
+  stroke: white;
+}
+
+.port-barrier-stripes {
+  stroke: var(--blaze);
+  stroke-dasharray: 12 12;
+}
+
+.port-plate {
+  fill: var(--plate);
+  stroke: var(--line);
+  stroke-width: 2;
+}
+
+.port-post {
+  stroke: var(--ink-soft);
+  stroke-width: 3;
+}
+
+.port-name,
+.port-rate {
+  text-anchor: middle;
+  fill: var(--ink);
+}
+
+.port-name {
+  font-weight: 700;
+}
+
+.port-rate {
+  font-weight: 500;
+  fill: var(--ink-soft);
+}
+
+.corner-target,
+.edge-target {
+  cursor: pointer;
+  outline: none;
+}
+
+.corner-target {
+  fill: var(--plate);
+  stroke: var(--ink);
+  stroke-width: 5;
+}
+
+.edge-target {
+  stroke: oklch(0.24 0.02 250 / 0.45);
+  stroke-width: 18;
+  stroke-linecap: round;
+}
+
+.corner-target:focus-visible,
+.edge-target:focus-visible {
+  stroke: var(--blaze);
+}
+
+/* Fact plate */
+
+.fact {
+  margin: 0 0.5rem;
+  padding: 1rem 1.25rem 1.25rem;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--plate);
+}
+
+.fact h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.fact-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin: 0.375rem 0 0;
+  color: var(--ink-soft);
+  font-size: 1.0625rem;
+}
+
+.fact-glyph {
+  width: 2rem;
+  height: 2rem;
+  margin-right: -0.25rem;
+  border-radius: 50%;
+  background: var(--terrain);
+}
+
+.fact-glyph .glyph {
+  stroke: var(--ink);
+  stroke-width: 2.4;
+}
+
+.fact-number {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.fact-text {
+  margin: 0.875rem 0 0;
+  max-width: 60ch;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.fact-empty p {
+  margin: 0.375rem 0 0;
+  color: var(--ink-soft);
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+
+.fact-source {
+  display: inline-block;
+  margin-top: 0.75rem;
+  padding: 0.5rem 0;
+  color: var(--blaze-deep);
+  font-weight: 600;
+  text-underline-offset: 0.2em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
