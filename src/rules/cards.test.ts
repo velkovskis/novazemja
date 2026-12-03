@@ -1,10 +1,15 @@
 import { describe, expect, test } from "bun:test";
-import { hexCorners, hexes } from "./board";
+import { hexCorners, hexEdges, hexes } from "./board";
 import { newGame } from "./setup";
-import { buyDevCard, playKnight, playMonopoly, playYearOfPlenty } from "./cards";
-import { endTurn, moveStorm, roll } from "./turn";
+import { buyDevCard, playKnight, playMonopoly, playRoadBuilding, playYearOfPlenty } from "./cards";
+import { build, endTurn, moveStorm, roll } from "./turn";
 
-const corner = (name: string, i: number) => hexCorners(hexes.find((h) => h.name === name)!)[i]!;
+const hex = (name: string) => hexes.find((h) => h.name === name)!;
+const corner = (name: string, i: number) => hexCorners(hex(name))[i]!;
+// Side i of a Поле runs from its corner i to corner i + 1.
+const side = (name: string, i: number) => hexEdges(hex(name))[i]!;
+// Corners far from Скопско Поле and from each other.
+const far = ["Осогово", "Шар Планина", "Злетово", "Маврово"].map((name) => corner(name, 0));
 
 const empty = { wood: 0, wool: 0, wheat: 0, marble: 0, ore: 0 };
 const never = () => {
@@ -155,5 +160,65 @@ describe("Откуп", () => {
     playMonopoly(game, 0, "wool");
     expect(game.hands).toEqual([{ ...empty, wool: 6 }, { ...empty, ore: 2 }, empty]);
     expect(game.devCards[0]).toEqual([]);
+  });
+});
+
+describe("Патна екипа", () => {
+  test("builds 2 Пат for free, the second may lead on from the first", () => {
+    const game = rolled();
+    game.devCards[0] = ["roadBuilding"];
+    game.settlements[corner("Скопско Поле", 0)] = 0;
+
+    playRoadBuilding(game, 0, [side("Скопско Поле", 0), side("Скопско Поле", 1)]);
+    expect(game.roads).toEqual({ [side("Скопско Поле", 0)]: 0, [side("Скопско Поле", 1)]: 0 });
+    expect(game.hands[0]).toEqual(empty);
+    expect(game.devCards[0]).toEqual([]);
+  });
+
+  test("an illegal Пат places neither and keeps the card", () => {
+    const game = rolled();
+    game.devCards[0] = ["roadBuilding"];
+    game.settlements[corner("Скопско Поле", 0)] = 0;
+
+    expect(() => playRoadBuilding(game, 0, [side("Скопско Поле", 0), side("Скопско Поле", 2)])).toThrow(
+      "Not connected to your Пат",
+    );
+    expect(game.roads).toEqual({});
+    expect(game.devCards[0]).toEqual(["roadBuilding"]);
+    expect(() => playRoadBuilding(game, 0, [])).toThrow("Build 1 or 2 Пат");
+  });
+});
+
+describe("Знаменитост", () => {
+  test("is worth a point at once: buying the 10th point wins in the middle of the turn", () => {
+    const game = rolled({ ore: 1, wool: 1, wheat: 1 });
+    for (const c of far) game.cities[c] = 0;
+    game.devCards[0] = ["victoryPoint"];
+    game.deck = ["victoryPoint"];
+
+    buyDevCard(game, 0, () => 0);
+    expect(game).toMatchObject({ phase: "over", current: 0 });
+  });
+
+  test("hidden Знаменитости count when a building brings the total to 10", () => {
+    const game = rolled({ wood: 1, marble: 1, wool: 1, wheat: 1 });
+    for (const c of far.slice(0, 3)) game.cities[c] = 0;
+    game.settlements[corner("Скопско Поле", 0)] = 0;
+    game.roads[side("Скопско Поле", 1)] = 0;
+    game.devCards[0] = ["victoryPoint", "victoryPoint"];
+
+    build(game, 0, "settlement", corner("Скопско Поле", 2));
+    expect(game).toMatchObject({ phase: "over", current: 0 });
+  });
+
+  test("9 points, a Знаменитост included, do not win", () => {
+    const game = rolled({ wood: 1, marble: 1, wool: 1, wheat: 1 });
+    for (const c of far.slice(0, 3)) game.cities[c] = 0;
+    game.settlements[corner("Скопско Поле", 0)] = 0;
+    game.roads[side("Скопско Поле", 1)] = 0;
+    game.devCards[0] = ["victoryPoint", "knight"];
+
+    build(game, 0, "settlement", corner("Скопско Поле", 2));
+    expect(game.phase).toBe("build");
   });
 });
