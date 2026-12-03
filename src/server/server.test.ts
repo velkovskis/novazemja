@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ClientMessage, GameView, Intent, PlayerView, ServerMessage } from "../protocol";
-import { corners, edgeCorners, edges, hexCorners, hexes } from "../rules/board";
+import { corners, edgeCorners, edges, hexCorners, hexes, type Resource } from "../rules/board";
 import { checkSettlementSpot, type Game, type Hand } from "../rules/setup";
 import { startServer, type ServerOptions, type SobaServer } from "./server";
 
@@ -199,7 +199,7 @@ test("the log names the Полиња that paid each second Село", async () =
   for (const { player, intent, production } of placed.slice(3)) {
     const { settlement } = intent as Extract<Intent, { type: "placeSetup" }>;
     const paying = hexes.filter((hex) => hex.terrain !== "lake" && hexCorners(hex).includes(settlement));
-    expect(production).toEqual(paying.map((hex) => ({ hex: hex.name, player, resource: hex.terrain, amount: 1 })));
+    expect(production).toEqual(paying.map((hex) => ({ hex: hex.name, player, resource: hex.terrain as Resource, amount: 1 })));
   }
 });
 

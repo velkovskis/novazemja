@@ -16,6 +16,11 @@
   --storm: oklch(0.36 0.03 260);
   --bolt: oklch(0.88 0.16 95);
 
+  --player-red: oklch(0.5 0.17 15);
+  --player-blue: oklch(0.52 0.14 255);
+  --player-orange: oklch(0.72 0.16 55);
+  --player-white: oklch(0.985 0.004 100);
+
   color-scheme: light;
   font-family: var(--font);
   font-weight: 500;
@@ -47,6 +52,10 @@ body {
 [data-terrain="marble"] { --terrain: var(--marble); }
 [data-terrain="ore"] { --terrain: var(--ore); }
 [data-terrain="lake"] { --terrain: var(--lake); }
+[data-colour="red"] { --colour: var(--player-red); }
+[data-colour="blue"] { --colour: var(--player-blue); }
+[data-colour="orange"] { --colour: var(--player-orange); }
+[data-colour="white"] { --colour: var(--player-white); }
 
 /* Page */
 

@@ -80,7 +80,7 @@ export function newGame(players: 3 | 4, numbers: Record<string, number>): Game {
 }
 
 /** Throws unless a Село may go on `corner`: on the map, with it and every corner one edge away empty. */
-export function checkSettlementSpot(game: Game, corner: Corner): void {
+export function checkSettlementSpot(game: Pick<Game, "settlements" | "cities">, corner: Corner): void {
   if (!corners.includes(corner)) throw new Error("Not on the map");
   const near = edges.flatMap((edge) => {
     const [a, b] = edgeCorners(edge);

@@ -4,13 +4,15 @@ import { checkSettlementSpot, type Game, type Hand } from "./setup";
 
 export type Piece = "road" | "settlement" | "city";
 
-const costs: Record<Piece, Partial<Hand>> = {
+export const costs: Record<Piece, Partial<Hand>> = {
   road: { wood: 1, marble: 1 },
   settlement: { wood: 1, marble: 1, wool: 1, wheat: 1 },
   city: { wheat: 2, ore: 3 },
 };
 /** How many of each piece a player owns. */
-const pieces: Record<Piece, number> = { road: 15, settlement: 5, city: 4 };
+export const pieces: Record<Piece, number> = { road: 15, settlement: 5, city: 4 };
+/** Where the pieces stand: all that placement checks look at. */
+export type Pieces = Pick<Game, "settlements" | "cities" | "roads">;
 
 const count = (hand: Partial<Hand>) => Object.values(hand).reduce((n, k) => n + k, 0);
 
@@ -101,11 +103,11 @@ export function moveStorm(game: Game, player: number, hexName: string, from: num
 }
 
 const owned = (board: Record<string, number>, player: number) => Object.values(board).filter((owner) => owner === player).length;
-const ownRoadAt = (game: Game, player: number, corner: Corner) =>
+const ownRoadAt = (game: Pieces, player: number, corner: Corner) =>
   Object.entries(game.roads).some(([edge, owner]) => owner === player && edgeCorners(edge).includes(corner));
 
 /** Throws unless `player` may put a Пат on `edge`, cost aside. */
-export function checkRoad(game: Game, player: number, edge: Edge): void {
+export function checkRoad(game: Pieces, player: number, edge: Edge): void {
   if (owned(game.roads, player) >= pieces.road) throw new Error("No pieces left");
   if (!edges.includes(edge)) throw new Error("Not on the map");
   if (edge in game.roads) throw new Error("Taken");
@@ -117,18 +119,23 @@ export function checkRoad(game: Game, player: number, edge: Edge): void {
   if (!connected) throw new Error("Not connected to your Пат");
 }
 
+/** Throws unless `player` may put `piece` on `at` (an edge for a Пат, a corner for a Село or Град), cost and turn aside. */
+export function checkPlacement(game: Pieces, player: number, piece: Piece, at: Corner | Edge): void {
+  if (!Object.hasOwn(pieces, piece)) throw new Error("No such piece");
+  if (piece === "road") return checkRoad(game, player, at);
+  if (owned(piece === "settlement" ? game.settlements : game.cities, player) >= pieces[piece]) throw new Error("No pieces left");
+  if (piece === "settlement") {
+    checkSettlementSpot(game, at);
+    if (!ownRoadAt(game, player, at)) throw new Error("Not connected to your Пат");
+  } else if (game.settlements[at] !== player) throw new Error("Upgrade your own Село");
+}
+
 /** `player` builds `piece` on `at`: an edge for a Пат, a corner for a Село or Град. Throws if the move is illegal. */
 export function build(game: Game, player: number, piece: Piece, at: Corner | Edge): void {
   if (game.phase !== "build") throw new Error("Not the time to build");
   if (player !== game.current) throw new Error("Not your turn");
-  if (!Object.hasOwn(pieces, piece)) throw new Error("No such piece");
+  checkPlacement(game, player, piece, at);
   const placed = { road: game.roads, settlement: game.settlements, city: game.cities }[piece];
-  if (piece === "road") checkRoad(game, player, at);
-  else if (owned(placed, player) >= pieces[piece]) throw new Error("No pieces left");
-  else if (piece === "settlement") {
-    checkSettlementSpot(game, at);
-    if (!ownRoadAt(game, player, at)) throw new Error("Not connected to your Пат");
-  } else if (game.settlements[at] !== player) throw new Error("Upgrade your own Село");
 
   const hand = game.hands[player]!;
   const cost = Object.entries(costs[piece]) as [Resource, number][];
