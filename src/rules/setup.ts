@@ -10,7 +10,7 @@ export type Game = {
   current: number;
   hands: Hand[];
   /** Cards each player still has to discard after a 7. */
-  discard: number[];
+  toDiscard: number[];
   /** Each producing Поле's number token, by name. */
   numbers: Record<string, number>;
   /** The Поле the Невреме is on, by name. */
@@ -28,7 +28,7 @@ export function newGame(players: 3 | 4, numbers: Record<string, number>): Game {
     phase: "setup",
     current: 0,
     hands: Array.from({ length: players }, () => ({ wood: 0, wool: 0, wheat: 0, marble: 0, ore: 0 })),
-    discard: Array<number>(players).fill(0),
+    toDiscard: Array<number>(players).fill(0),
     numbers,
     storm: "Охридско Езеро",
     settlements: {},

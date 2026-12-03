@@ -9,7 +9,7 @@ const costs: Record<Piece, Partial<Hand>> = {
   city: { wheat: 2, ore: 3 },
 };
 /** How many of each piece a player owns. */
-const supply: Record<Piece, number> = { road: 15, settlement: 5, city: 4 };
+const pieces: Record<Piece, number> = { road: 15, settlement: 5, city: 4 };
 
 const count = (hand: Partial<Hand>) => Object.values(hand).reduce((n, k) => n + k, 0);
 
@@ -23,8 +23,8 @@ export function roll(game: Game, player: number, dice: [number, number]): Produc
   const total = dice[0] + dice[1];
   if (total === 7) {
     // Everyone over 7 cards discards half, rounded down; the game waits for each of them.
-    game.discard = game.hands.map((hand) => (count(hand) > 7 ? Math.floor(count(hand) / 2) : 0));
-    game.phase = game.discard.some(Boolean) ? "discard" : "storm";
+    game.toDiscard = game.hands.map((hand) => (count(hand) > 7 ? Math.floor(count(hand) / 2) : 0));
+    game.phase = game.toDiscard.some(Boolean) ? "discard" : "storm";
     return [];
   }
   game.phase = "build";
@@ -59,7 +59,7 @@ export function roll(game: Game, player: number, dice: [number, number]): Produc
 /** After a 7, `player` gives back `cards` to the bank. Throws if the move is illegal. */
 export function discard(game: Game, player: number, cards: Partial<Hand>): void {
   if (game.phase !== "discard") throw new Error("Not the time to discard");
-  const owed = game.discard[player];
+  const owed = game.toDiscard[player];
   if (!owed) throw new Error("Nothing to discard");
   const hand = game.hands[player]!;
   const given = Object.entries(cards) as [Resource, number][];
@@ -69,8 +69,8 @@ export function discard(game: Game, player: number, cards: Partial<Hand>): void 
   if (count(cards) !== owed) throw new Error(`Discard exactly ${owed}`);
 
   for (const [resource, n] of given) hand[resource] -= n;
-  game.discard[player] = 0;
-  if (!game.discard.some(Boolean)) game.phase = "storm";
+  game.toDiscard[player] = 0;
+  if (!game.toDiscard.some(Boolean)) game.phase = "storm";
 }
 
 /**
@@ -102,8 +102,10 @@ export function moveStorm(game: Game, player: number, hexName: string, from: num
 export function build(game: Game, player: number, piece: Piece, at: Corner | Edge): void {
   if (game.phase !== "build") throw new Error("Not the time to build");
   if (player !== game.current) throw new Error("Not your turn");
+  if (!Object.hasOwn(pieces, piece)) throw new Error("No such piece");
+  const owned = (board: Record<string, number>) => Object.values(board).filter((owner) => owner === player).length;
   const placed = { road: game.roads, settlement: game.settlements, city: game.cities }[piece];
-  if (Object.values(placed).filter((owner) => owner === player).length >= supply[piece]) throw new Error("No pieces left");
+  if (owned(placed) >= pieces[piece]) throw new Error("No pieces left");
   const ownRoadAt = (corner: Corner) =>
     Object.entries(game.roads).some(([edge, owner]) => owner === player && edgeCorners(edge).includes(corner));
   if (piece === "road") {
@@ -127,9 +129,7 @@ export function build(game: Game, player: number, piece: Piece, at: Corner | Edg
   if (piece === "city") delete game.settlements[at];
   placed[at] = player;
   // Only the player whose turn it is can reach 10 here, and the game ends right away.
-  const points = (board: Record<string, number>, worth: number) =>
-    Object.values(board).filter((owner) => owner === player).length * worth;
-  if (points(game.settlements, 1) + points(game.cities, 2) >= 10) game.phase = "over";
+  if (owned(game.settlements) + 2 * owned(game.cities) >= 10) game.phase = "over";
 }
 
 /** `player` passes the dice to the next player. Throws if the move is illegal. */

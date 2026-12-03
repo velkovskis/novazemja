@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { edges, hexCorners, hexEdges, hexes } from "./board";
 import { newGame } from "./setup";
-import { build, discard, endTurn, moveStorm, roll } from "./turn";
+import { build, discard, endTurn, moveStorm, roll, type Piece } from "./turn";
 
 const hex = (name: string) => hexes.find((h) => h.name === name)!;
 const corner = (name: string, i: number) => hexCorners(hex(name))[i]!;
@@ -75,16 +75,16 @@ describe("rolling a 7", () => {
     game.hands = [{ ...empty, wood: 7 }, { ...empty, wood: 4, ore: 4 }, { ...empty, wool: 9 }];
 
     expect(roll(game, 0, [3, 4])).toEqual([]);
-    expect(game).toMatchObject({ phase: "discard", discard: [0, 4, 4] });
+    expect(game).toMatchObject({ phase: "discard", toDiscard: [0, 4, 4] });
     expect(() => discard(game, 0, { wood: 3 })).toThrow("Nothing to discard");
     expect(() => discard(game, 1, { wood: 3 })).toThrow("Discard exactly 4");
     expect(() => discard(game, 1, { wood: 5, ore: -1 })).toThrow();
     expect(() => discard(game, 2, { wood: 4 })).toThrow();
 
     discard(game, 2, { wool: 4 });
-    expect(game).toMatchObject({ phase: "discard", discard: [0, 4, 0] });
+    expect(game).toMatchObject({ phase: "discard", toDiscard: [0, 4, 0] });
     discard(game, 1, { wood: 3, ore: 1 });
-    expect(game).toMatchObject({ phase: "storm", discard: [0, 0, 0] });
+    expect(game).toMatchObject({ phase: "storm", toDiscard: [0, 0, 0] });
     expect(game.hands).toEqual([{ ...empty, wood: 7 }, { ...empty, wood: 1, ore: 3 }, { ...empty, wool: 5 }]);
   });
 
@@ -162,6 +162,14 @@ describe("building", () => {
     expect(() => build(game, 0, "road", side(0))).toThrow("Not the time to build");
     game.phase = "build";
     expect(() => build(game, 1, "road", side(0))).toThrow("Not your turn");
+  });
+
+  test("rejects a piece that doesn't exist, without taking cards", () => {
+    const game = building();
+    game.settlements[at(0)] = 0;
+    expect(() => build(game, 0, "constructor" as Piece, at(0))).toThrow("No such piece");
+    expect(game.settlements).toEqual({ [at(0)]: 0 });
+    expect(game.hands[0]).toEqual({ wood: 19, wool: 19, wheat: 19, marble: 19, ore: 19 });
   });
 
   test("a Пат costs дрво + мермер and connects to your own Пат or building, not through someone else's", () => {
