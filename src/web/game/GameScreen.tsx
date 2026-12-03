@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import type { GameView, Intent, PlayerView, RoomInfo, Seat } from "../../protocol";
-import type { Corner } from "../../rules/board";
+import type { Corner, Edge } from "../../rules/board";
 import type { Hand as Cards } from "../../rules/setup";
 import { costs, type Piece } from "../../rules/turn";
 import { Board, type Tappable } from "../board/Board";
@@ -17,6 +17,8 @@ import { Pieces } from "./Pieces";
 import { Players } from "./Players";
 import { turnStatus } from "./status";
 import { Trade } from "./trade/Trade";
+import { DevCards, LandmarkReveal, RoadGhosts } from "./cards/DevCards";
+import { roadBuildingSpots, type PlayCard } from "./cards/playable";
 import "./game.css";
 
 export type GameScreenProps = {
@@ -31,8 +33,8 @@ export type GameScreenProps = {
 const pieceOrder: readonly Piece[] = ["road", "settlement", "city"];
 const pieceWord: Record<Piece, string> = { road: "Пат", settlement: "Село", city: "Град" };
 
-/** What the player has picked on the way to a move; forgotten after every move anyone makes. */
-type Picks = { setupAt?: Corner; piece?: Piece; stormHex?: string };
+/** What the player has picked on the way to a move; forgotten after every move anyone makes. `card` is a Развојна карта being played. */
+type Picks = { setupAt?: Corner; piece?: Piece; stormHex?: string; card?: PlayCard; roads?: Edge[] };
 
 /** The game in play: status, scores, the board with legal moves, the player's cards and actions, and the log. */
 export function GameScreen({ view, seat, room, sendIntent, error }: GameScreenProps) {
@@ -50,7 +52,7 @@ export function GameScreen({ view, seat, room, sendIntent, error }: GameScreenPr
   const pick = (next: Picks) => {
     setPicked({ key: moveKey, picks: next });
     // On a phone the actions sit below the board: bring the board back into view to tap where the piece goes.
-    if (next.piece) board.current?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    if (next.piece || next.card === "roadBuilding") board.current?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
   const [fact, setFact] = useState<string>();
 
@@ -86,6 +88,14 @@ export function GameScreen({ view, seat, room, sendIntent, error }: GameScreenPr
     const targets = { at: spots[piece], onTap: (at: string) => sendIntent({ type: "build", piece, at }) };
     if (piece === "road") edges = targets;
     else corners = targets;
+  } else if (mine && game.phase === "build" && picks.card === "roadBuilding") {
+    // A Патна екипа: the first tap picks a Пат, the second plays the card with both.
+    const roads = picks.roads ?? [];
+    edges = {
+      at: roadBuildingSpots(game, seat, roads),
+      onTap: (road) =>
+        roads.length ? sendIntent({ type: "playDevCard", card: "roadBuilding", roads: [...roads, road] }) : pick({ card: "roadBuilding", roads: [road] }),
+    };
   } else if (mine && game.phase === "storm") {
     onHexTap = (name) => {
       setFact(name);
@@ -112,6 +122,7 @@ export function GameScreen({ view, seat, room, sendIntent, error }: GameScreenPr
               players={players}
               ghost={picks.setupAt === undefined ? undefined : { corner: picks.setupAt, colour: players[seat]!.colour }}
             />
+            {picks.roads && <RoadGhosts roads={picks.roads} colour={players[seat]!.colour} />}
           </Board>
         </div>
         <div className="game-side">
@@ -126,7 +137,11 @@ export function GameScreen({ view, seat, room, sendIntent, error }: GameScreenPr
           </section>
           <Trade key={game.current} game={game} players={players} seat={seat} sendIntent={sendIntent} />
           {game.phase !== "over" && <Hand hand={hand} />}
-          {/* Ticket #12 puts the player's Развојни карти here, under their resource cards. */}
+          {game.phase === "over" ? (
+            <LandmarkReveal game={game} players={players} />
+          ) : (
+            <DevCards game={game} seat={seat} hand={hand} picked={picks.card} roads={picks.roads} pick={pick} sendIntent={sendIntent} />
+          )}
           <FactPlate hexName={selected} number={selected === undefined ? undefined : game.numbers[selected]} />
           <Log log={view.log} players={players} />
         </div>

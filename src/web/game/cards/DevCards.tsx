@@ -5,10 +5,11 @@ import { landmarkFacts } from "../../../rules/fieldFacts";
 import { isLandmark, type DevCard, type Hand } from "../../../rules/setup";
 import { terrainWord } from "../../words";
 import { CardList, ResourceMark } from "../Cards";
-import { cardCount, cardWord, listText, resources } from "../logText";
+import { cardCount, cardsText, cardWord, resources } from "../logText";
 import { Road } from "../Pieces";
 import { CardMark } from "./marks";
 import { buyBlock, devCardCost, devCardHand, roadBuildingSpots, type CardRow, type PlayCard } from "./playable";
+import "./cards.css";
 
 /** What each card does, as a child reads it next to the card. */
 const cardText: Record<PlayCard, string> = {
@@ -68,7 +69,7 @@ export function DevCards({ game, seat, hand, picked, roads = [], pick, sendInten
           ))}
         </ul>
       )}
-      {note && total > 0 && cards.length > 0 && <p className="panel-note">{note}</p>}
+      {note && cards.length > 0 && <p className="panel-note">{note}</p>}
       {mine && game.phase === "build" && <Buy game={game} hand={hand} onBuy={() => sendIntent({ type: "buyDevCard" })} />}
     </section>
   );
@@ -86,7 +87,7 @@ function CardItem({ row, mine, open, onOpen, children }: CardItemProps) {
         <h3 className="dev-name">
           {cardWord[card]}
           {count > 1 && <span className="dev-count"> ×{count}</span>}
-          {fresh > 0 && <span className="dev-fresh">{fresh === count ? "нова" : `${fresh} нова`}</span>}
+          {fresh > 0 && <span className="dev-fresh">{fresh === count ? (count > 1 ? "нови" : "нова") : `${fresh} нова`}</span>}
         </h3>
         <p className="dev-text">{cardText[card]}</p>
         {row.why && <p className="dev-why">{row.why}</p>}
@@ -143,52 +144,51 @@ function PlayCardForm({ card, game, seat, roads, pick, sendIntent }: FormProps) 
   }
 }
 
-/** Five resource buttons in their terrain colours; `picked` counts how many times each was chosen. */
-function ResourcePicker({ picked, full, onPick }: { picked: Partial<Record<Resource, number>>; full: boolean; onPick(r: Resource): void }) {
-  return (
-    <div className="pick-tiles" role="group" aria-label="Суровини">
-      {resources.map((resource) => {
-        const n = picked[resource] ?? 0;
-        return (
-          <button
-            key={resource}
-            type="button"
-            className="pick-tile"
-            data-terrain={resource}
-            aria-pressed={n > 0}
-            disabled={full && n === 0}
-            onClick={() => onPick(resource)}
-          >
-            <ResourceMark resource={resource} />
-            <span className="pick-word">{terrainWord[resource]}</span>
-            {n > 1 && <span className="pick-n">×{n}</span>}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-/** Берба: pick two resources, the same one twice if you like; tapping a picked one again with two chosen lets it go. */
+/** Берба: tap a resource for one more (the same one twice if you like), „−“ under it for one less, up to two. Same tiles as trading. */
 function YearOfPlenty({ onTake }: { onTake(resources: [Resource, Resource]): void }) {
   const [picks, setPicks] = useState<Resource[]>([]);
-  const counts: Partial<Record<Resource, number>> = {};
+  const counts: Partial<Hand> = {};
   for (const r of picks) counts[r] = (counts[r] ?? 0) + 1;
-  const tap = (resource: Resource) => {
-    if (picks.length < 2) setPicks([...picks, resource]);
-    else setPicks(picks.filter((_, i) => i !== picks.lastIndexOf(resource)));
-  };
   return (
     <>
-      <p className="action-hint">{picks.length < 2 ? `Избери ${picks.length ? "уште една" : "две"} (може и две исти).` : "Допри некоја за да ја замениш."}</p>
-      <ResourcePicker picked={counts} full={picks.length === 2} onPick={tap} />
+      <p className="action-hint">Избери две карти, може и две исти.</p>
+      <ul className="trade-tiles">
+        {resources.map((resource) => {
+          const n = counts[resource] ?? 0;
+          const word = terrainWord[resource];
+          return (
+            <li key={resource} className="trade-count" data-terrain={resource} data-picked={n > 0 || undefined}>
+              <button
+                type="button"
+                className="trade-tile"
+                aria-label={`Земаш ${n} ${word}: додај една`}
+                disabled={picks.length === 2}
+                onClick={() => setPicks([...picks, resource])}
+              >
+                <ResourceMark resource={resource} />
+                <span className="trade-n">{n}</span>
+                <span className="trade-word">{word}</span>
+              </button>
+              <button
+                type="button"
+                className="trade-less"
+                aria-label={`Една ${word} помалку`}
+                disabled={n === 0}
+                onClick={() => setPicks(picks.filter((_, i) => i !== picks.lastIndexOf(resource)))}
+              >
+                −
+              </button>
+            </li>
+          );
+        })}
+      </ul>
       <button
         type="button"
         className="button button-primary button-wide"
         disabled={picks.length < 2}
         onClick={() => onTake(picks as [Resource, Resource])}
       >
-        {picks.length < 2 ? "Земи две карти" : `Земи ${listText(picks.map((r) => terrainWord[r]))}`}
+        {picks.length < 2 ? `Избери уште ${2 - picks.length}` : `Земи ${cardsText(counts)}`}
       </button>
     </>
   );
@@ -200,7 +200,16 @@ function Monopoly({ onTake }: { onTake(resource: Resource): void }) {
   return (
     <>
       <p className="action-hint">Која суровина ја сакаш од сите?</p>
-      <ResourcePicker picked={choice ? { [choice]: 1 } : {}} full={false} onPick={setChoice} />
+      <ul className="trade-tiles">
+        {resources.map((resource) => (
+          <li key={resource} className="trade-count" data-terrain={resource}>
+            <button type="button" className="trade-tile" aria-pressed={choice === resource} onClick={() => setChoice(resource)}>
+              <ResourceMark resource={resource} />
+              <span className="trade-word">{terrainWord[resource]}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
       <button type="button" className="button button-primary button-wide" disabled={!choice} onClick={() => choice && onTake(choice)}>
         {choice ? `Земи ја сета ${terrainWord[choice]}` : "Избери суровина"}
       </button>

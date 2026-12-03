@@ -119,6 +119,9 @@ White plate, place name as title, terrain glyph in a terrain-coloured disc, terr
 ### Соба screens (`src/web/App.tsx`, `src/web/room/`)
 One white panel per step (create, join, waiting, full, started, ended, missing), with the map and fact plate under it on a phone and beside it on a laptop, so players can explore the country while they wait. Colours are picked from four tiles (swatch, colour word; a taken one is dashed and names its owner). The waiting list is four ruled rows with a swatch, nickname and pill tags („ти“, „Домаќин“); a free seat is a dashed swatch. The link sits on a ground-tinted strip with one Share (or Copy) button. Refusals show on a faint slate strip; a lost connection is a slate bar at the top.
 
+### Развојни карти and awards (`src/web/game/cards/`)
+Each card kind has an in-house mark on the terrain glyphs' 40-unit box (sun, road, basket, funnel, tower), on a small ground plate; the Сонце plate is `storm-bolt` yellow, a Знаменитост `field-marble`. The hand is ruled rows (mark, name, what it does, then „Одиграј“ under the text); a card bought this turn keeps its row with a faded mark and a dashed „нова“ pill. Playing opens its form inside the row: Берба and Откуп reuse the trade tiles. Award holders: a small ink disc with the award's mark in the holder's score tile, and pill chips (mark, name, swatch, holder) under the scores. At the end, the Знаменитости are revealed as rows with owner, fact and „Извор“.
+
 ## Do's and Don'ts
 
 - Do keep every place name readable at 360 px; check it after any board change.

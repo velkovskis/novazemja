@@ -1,0 +1,273 @@
+/* Развојни карти: the player's cards and how to play them, award holders, and the Знаменитости revealed at the end. */
+
+.card-mark {
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 8px;
+  background: var(--ground);
+}
+
+.card-mark .glyph {
+  stroke: var(--ink);
+  stroke-width: 2.6;
+}
+
+.card-mark[data-card="knight"] {
+  background: var(--bolt);
+}
+
+.card-mark[data-card="landmark"] {
+  background: var(--marble);
+}
+
+/* In the scores: counts and award badges */
+
+.players-strip {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.player-cards {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem 0.375rem;
+  margin-top: 0.125rem;
+}
+
+.player-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.0625rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.player-mark .card-mark {
+  width: 1.125rem;
+  height: 1.125rem;
+  background: none;
+}
+
+.player-mark .glyph {
+  stroke: var(--ink-soft);
+  stroke-width: 3.2;
+}
+
+.player-award {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.player-award .card-mark {
+  width: 1.125rem;
+  height: 1.125rem;
+  background: none;
+}
+
+.player-award .glyph {
+  stroke: var(--plate);
+  stroke-width: 3.4;
+}
+
+.awards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0 0.5rem;
+  list-style: none;
+}
+
+.award {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2rem;
+  padding: 0.1875rem 0.75rem 0.1875rem 0.25rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--plate);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.award-name {
+  font-weight: 700;
+}
+
+.award .swatch {
+  width: 1rem;
+  height: 1rem;
+  margin-left: 0.125rem;
+  border-color: var(--ink);
+}
+
+/* The hand of Развојни карти */
+
+.dev-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Ruled rows, like the log: mark, name and what it does, then the play button and its form under the text. */
+.dev-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "mark body"
+    ". play"
+    "form form";
+  align-items: start;
+  gap: 0 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.dev-card:first-child {
+  padding-top: 0.125rem;
+}
+
+.dev-card:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.dev-card > .card-mark {
+  grid-area: mark;
+}
+
+.dev-body {
+  grid-area: body;
+  min-width: 0;
+}
+
+/* Bought this turn: in the hand, but faded until a later turn. */
+.dev-card[data-fresh] > .card-mark {
+  opacity: 0.5;
+}
+
+.dev-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.125rem 0.5rem;
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.dev-count {
+  color: var(--ink-soft);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.dev-fresh {
+  padding: 0 0.5rem;
+  border: 1.5px dashed var(--ink-soft);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.dev-text,
+.dev-why,
+.dev-fact {
+  margin: 0.125rem 0 0;
+  font-size: 1rem;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.dev-text {
+  color: var(--ink-soft);
+}
+
+.dev-why {
+  margin-top: 0.25rem;
+  font-weight: 600;
+}
+
+.dev-fact {
+  margin-top: 0.375rem;
+}
+
+.dev-play {
+  grid-area: play;
+  justify-self: start;
+  margin-top: 0.5rem;
+  padding: 0 1.25rem;
+}
+
+.dev-play.button-quiet {
+  padding: 0 0.25rem;
+}
+
+.dev-form {
+  grid-area: form;
+  display: grid;
+  gap: 0.625rem;
+  margin-top: 0.625rem;
+}
+
+.dev-buy {
+  display: grid;
+  gap: 0.375rem;
+  margin-top: 0.75rem;
+}
+
+.dev-buy-button {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 0.625rem;
+  min-height: 3.25rem;
+  padding: 0.375rem 0.75rem;
+}
+
+.dev-deck {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+/* A Патна екипа's first Пат, waiting for the second */
+
+.piece-ghost .piece-road {
+  opacity: 0.6;
+}
+
+/* The end: Знаменитости revealed */
+
+.landmark-owner {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0.125rem 0 0;
+  font-weight: 600;
+}
+
+.landmark-owner .swatch {
+  width: 1rem;
+  height: 1rem;
+  border-color: var(--ink);
+}
+
+.landmark-reveal .fact-source {
+  display: inline-block;
+  margin-top: 0.25rem;
+}

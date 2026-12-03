@@ -1,6 +1,7 @@
 import type { GameView, Seat } from "../../../protocol";
 import { awardWord } from "./awardText";
 import { CardMark } from "./marks";
+import "./cards.css";
 
 /** In a player's tile: their unplayed Развојни карти and Сонце played, then the awards they hold. */
 export function PlayerCards({ game, player }: { game: GameView; player: number }) {
