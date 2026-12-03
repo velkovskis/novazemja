@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "check": "tsc --noEmit",
+    "start": "bun src/server/main.ts",
     "test": "bun test"
   },
   "devDependencies": {

@@ -1,0 +1,39 @@
+import type { Intent, LogEntry } from "../protocol";
+import type { Rng } from "../rules/board";
+import { placeSetup, type Game } from "../rules/setup";
+import { build, discard, endTurn, moveStorm, roll } from "../rules/turn";
+import { answerOffer, bankTrade, closeTrade, offerTrade } from "../rules/trade";
+
+/** What a rules call adds to the log besides who did what. */
+type Outcome = Omit<LogEntry, "player" | "intent">;
+type Handler<T extends Intent["type"]> = (game: Game, player: number, intent: Extract<Intent, { type: T }>, rng: Rng) => Outcome | void;
+
+const die = (rng: Rng) => 1 + Math.floor(rng() * 6);
+
+/** One rules call per intent type. A new kind of intent is a new `Intent` member and one entry here. */
+const handlers: { [T in Intent["type"]]: Handler<T> } = {
+  placeSetup: (game, player, { settlement, road }) => placeSetup(game, player, settlement, road),
+  roll: (game, player, _, rng) => {
+    const dice: [number, number] = [die(rng), die(rng)];
+    return { dice, production: roll(game, player, dice) };
+  },
+  discard: (game, player, { cards }) => discard(game, player, cards),
+  moveStorm: (game, player, { hex, from }, rng) => moveStorm(game, player, hex, from, rng),
+  build: (game, player, { piece, at }) => build(game, player, piece, at),
+  endTurn: (game, player) => endTurn(game, player),
+  offerTrade: (game, player, { give, get }) => offerTrade(game, player, give, get),
+  answerOffer: (game, player, { accept }) => answerOffer(game, player, accept === true),
+  closeTrade: (game, player, { partner }) => closeTrade(game, player, partner),
+  bankTrade: (game, player, { give, get, port }) => bankTrade(game, player, give, get, port),
+};
+
+/**
+ * Applies `intent` by `player` and returns the game after it with its log entry.
+ * Throws if the rules refuse it; `game` itself is never changed.
+ */
+export function applyIntent(game: Game, player: number, intent: Intent, rng: Rng): { game: Game; entry: LogEntry } {
+  if (typeof intent !== "object" || intent === null || !Object.hasOwn(handlers, intent.type)) throw new Error("Unknown intent");
+  const next = structuredClone(game);
+  const handler = handlers[intent.type] as Handler<Intent["type"]>;
+  return { game: next, entry: { player, intent, ...handler(next, player, intent, rng) } };
+}
