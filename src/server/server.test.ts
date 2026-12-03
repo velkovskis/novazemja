@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { ClientMessage, GameView, PlayerView, ServerMessage } from "../protocol";
+import type { ClientMessage, GameView, Intent, PlayerView, ServerMessage } from "../protocol";
 import { corners, edgeCorners, edges, hexCorners, hexes } from "../rules/board";
 import { checkSettlementSpot, type Game, type Hand } from "../rules/setup";
 import { startServer, type ServerOptions, type SobaServer } from "./server";
@@ -188,6 +188,19 @@ test("only the Домаќин starts, and only with 3 or 4 players", async () =>
   await joinRoom(room, "Цвета", "orange");
   b.player.send({ type: "start" });
   expect((await b.player.next("error")).message).toBe("Само Домаќинот ја почнува играта");
+});
+
+test("the log names the Полиња that paid each second Село", async () => {
+  const { players } = await startedGame();
+  const [view] = await playSetup(players);
+
+  const placed = view!.log.filter((entry) => entry.intent.type === "placeSetup");
+  expect(placed.slice(0, 3).map((entry) => entry.production)).toEqual([undefined, undefined, undefined]);
+  for (const { player, intent, production } of placed.slice(3)) {
+    const { settlement } = intent as Extract<Intent, { type: "placeSetup" }>;
+    const paying = hexes.filter((hex) => hex.terrain !== "lake" && hexCorners(hex).includes(settlement));
+    expect(production).toEqual(paying.map((hex) => ({ hex: hex.name, player, resource: hex.terrain, amount: 1 })));
+  }
 });
 
 test("each player sees only their own hand", async () => {

@@ -1,5 +1,6 @@
 import { corners, edgeCorners, edges, hexCorners, hexes, type Corner, type Edge, type Resource } from "./board";
 import type { Offer } from "./trade";
+import type { Production } from "./turn";
 
 export type Hand = Record<Resource, number>;
 
@@ -88,8 +89,11 @@ export function checkSettlementSpot(game: Game, corner: Corner): void {
   if ([corner, ...near].some((c) => c in game.settlements || c in game.cities)) throw new Error("Too close to a building");
 }
 
-/** A setup turn: `player` places one Село and one Пат touching it. Throws if the move is illegal. */
-export function placeSetup(game: Game, player: number, settlement: Corner, road: Edge): void {
+/**
+ * A setup turn: `player` places one Село and one Пат touching it. Throws if the move is illegal.
+ * Returns what each Поле paid: nothing for a first Село, a card per producing Поле for a second.
+ */
+export function placeSetup(game: Game, player: number, settlement: Corner, road: Edge): Production[] {
   if (game.phase !== "setup") throw new Error("Setup is over");
   if (player !== game.current) throw new Error("Not your turn");
   checkSettlementSpot(game, settlement);
@@ -101,13 +105,17 @@ export function placeSetup(game: Game, player: number, settlement: Corner, road:
 
   game.settlements[settlement] = player;
   game.roads[road] = player;
+  const paid: Production[] = [];
   if (placed >= n) {
     for (const hex of hexes) {
-      if (hex.terrain !== "lake" && hexCorners(hex).includes(settlement)) game.hands[player]![hex.terrain]++;
+      if (hex.terrain === "lake" || !hexCorners(hex).includes(settlement)) continue;
+      game.hands[player]![hex.terrain]++;
+      paid.push({ hex: hex.name, player, resource: hex.terrain, amount: 1 });
     }
   }
 
   const next = placed + 1;
   if (next === 2 * n) game.phase = "roll";
   game.current = next < n ? next : next < 2 * n ? 2 * n - 1 - next : 0;
+  return paid;
 }

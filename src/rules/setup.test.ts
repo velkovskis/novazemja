@@ -97,4 +97,19 @@ describe("starting resources", () => {
       { ...empty, wheat: 1, wool: 1 },
     ]);
   });
+
+  test("the second Село reports what each Поле paid, by name, for the log", () => {
+    const game = newGame(3, {});
+    expect(placeSetup(game, 0, ...northOf("Осогово"))).toEqual([]);
+    placeSetup(game, 1, ...northOf("Злетово"));
+    placeSetup(game, 2, ...northOf("Маврово"));
+
+    const pelagonija = hex("Пелагонија");
+    const paid = placeSetup(game, 2, hexCorners(pelagonija)[5]!, hexEdges(pelagonija)[5]!);
+
+    expect(paid).toEqual([
+      { hex: "Кичевско", player: 2, resource: "wool", amount: 1 },
+      { hex: "Пелагонија", player: 2, resource: "wheat", amount: 1 },
+    ]);
+  });
 });

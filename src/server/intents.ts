@@ -13,7 +13,10 @@ const die = (rng: Rng) => 1 + Math.floor(rng() * 6);
 
 /** One rules call per intent type. A new kind of intent is a new `Intent` member and one entry here. */
 const handlers: { [T in Intent["type"]]: Handler<T> } = {
-  placeSetup: (game, player, { settlement, road }) => placeSetup(game, player, settlement, road),
+  placeSetup: (game, player, { settlement, road }) => {
+    const production = placeSetup(game, player, settlement, road);
+    if (production.length) return { production };
+  },
   roll: (game, player, _, rng) => {
     const dice: [number, number] = [die(rng), die(rng)];
     return { dice, production: roll(game, player, dice) };
