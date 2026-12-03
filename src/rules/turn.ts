@@ -1,3 +1,4 @@
+import { checkWin, updateLongestRoad } from "./awards";
 import { edgeCorners, edges, hexCorners, hexes, type Corner, type Edge, type Resource, type Rng } from "./board";
 import { checkSettlementSpot, type Game, type Hand } from "./setup";
 
@@ -21,6 +22,7 @@ export function roll(game: Game, player: number, dice: [number, number]): Produc
   if (game.phase !== "roll") throw new Error("Not the time to roll");
   if (player !== game.current) throw new Error("Not your turn");
   const total = dice[0] + dice[1];
+  game.rolled = true;
   if (total === 7) {
     // Everyone over 7 cards discards half, rounded down; the game waits for each of them.
     game.toDiscard = game.hands.map((hand) => (count(hand) > 7 ? Math.floor(count(hand) / 2) : 0));
@@ -74,7 +76,7 @@ export function discard(game: Game, player: number, cards: Partial<Hand>): void 
 }
 
 /**
- * After a 7, `player` moves the Невреме to another Поле and takes one random card from `from`,
+ * After a 7 or a Сонце, `player` moves the Невреме to another Поле and takes one random card from `from`,
  * who must be another player with a building there (or undefined when there is none). Throws if the move is illegal.
  */
 export function moveStorm(game: Game, player: number, hexName: string, from: number | undefined, rng: Rng): void {
@@ -89,7 +91,7 @@ export function moveStorm(game: Game, player: number, hexName: string, from: num
   if (there.size ? !there.has(from) : from !== undefined) throw new Error("Take a card from a player on that Поле");
 
   game.storm = hexName;
-  game.phase = "build";
+  game.phase = game.rolled ? "build" : "roll";
   if (from === undefined) return;
   const cards = Object.entries(game.hands[from]!).flatMap(([resource, n]) => Array<Resource>(n).fill(resource as Resource));
   if (!cards.length) return;
@@ -98,28 +100,34 @@ export function moveStorm(game: Game, player: number, hexName: string, from: num
   game.hands[player]![taken]++;
 }
 
+const owned = (board: Record<string, number>, player: number) => Object.values(board).filter((owner) => owner === player).length;
+const ownRoadAt = (game: Game, player: number, corner: Corner) =>
+  Object.entries(game.roads).some(([edge, owner]) => owner === player && edgeCorners(edge).includes(corner));
+
+/** Throws unless `player` may put a Пат on `edge`, cost aside. */
+export function checkRoad(game: Game, player: number, edge: Edge): void {
+  if (owned(game.roads, player) >= pieces.road) throw new Error("No pieces left");
+  if (!edges.includes(edge)) throw new Error("Not on the map");
+  if (edge in game.roads) throw new Error("Taken");
+  // A Пат leads on from your building, or from your Пат unless someone else's building sits between.
+  const connected = edgeCorners(edge).some((corner) => {
+    const owner = game.settlements[corner] ?? game.cities[corner];
+    return owner === player || (owner === undefined && ownRoadAt(game, player, corner));
+  });
+  if (!connected) throw new Error("Not connected to your Пат");
+}
+
 /** `player` builds `piece` on `at`: an edge for a Пат, a corner for a Село or Град. Throws if the move is illegal. */
 export function build(game: Game, player: number, piece: Piece, at: Corner | Edge): void {
   if (game.phase !== "build") throw new Error("Not the time to build");
   if (player !== game.current) throw new Error("Not your turn");
   if (!Object.hasOwn(pieces, piece)) throw new Error("No such piece");
-  const owned = (board: Record<string, number>) => Object.values(board).filter((owner) => owner === player).length;
   const placed = { road: game.roads, settlement: game.settlements, city: game.cities }[piece];
-  if (owned(placed) >= pieces[piece]) throw new Error("No pieces left");
-  const ownRoadAt = (corner: Corner) =>
-    Object.entries(game.roads).some(([edge, owner]) => owner === player && edgeCorners(edge).includes(corner));
-  if (piece === "road") {
-    if (!edges.includes(at)) throw new Error("Not on the map");
-    if (at in game.roads) throw new Error("Taken");
-    // A Пат leads on from your building, or from your Пат unless someone else's building sits between.
-    const connected = edgeCorners(at).some((corner) => {
-      const owner = game.settlements[corner] ?? game.cities[corner];
-      return owner === player || (owner === undefined && ownRoadAt(corner));
-    });
-    if (!connected) throw new Error("Not connected to your Пат");
-  } else if (piece === "settlement") {
+  if (piece === "road") checkRoad(game, player, at);
+  else if (owned(placed, player) >= pieces[piece]) throw new Error("No pieces left");
+  else if (piece === "settlement") {
     checkSettlementSpot(game, at);
-    if (!ownRoadAt(at)) throw new Error("Not connected to your Пат");
+    if (!ownRoadAt(game, player, at)) throw new Error("Not connected to your Пат");
   } else if (game.settlements[at] !== player) throw new Error("Upgrade your own Село");
 
   const hand = game.hands[player]!;
@@ -128,8 +136,9 @@ export function build(game: Game, player: number, piece: Piece, at: Corner | Edg
   for (const [resource, n] of cost) hand[resource] -= n;
   if (piece === "city") delete game.settlements[at];
   placed[at] = player;
-  // Only the player whose turn it is can reach 10 here, and the game ends right away.
-  if (owned(game.settlements) + 2 * owned(game.cities) >= 10) game.phase = "over";
+  // A new Пат can lengthen a line; a new Село can break someone else's.
+  if (piece !== "city") updateLongestRoad(game);
+  checkWin(game);
 }
 
 /** `player` passes the dice to the next player. Throws if the move is illegal. */
@@ -139,4 +148,9 @@ export function endTurn(game: Game, player: number): void {
   game.current = (player + 1) % game.hands.length;
   game.phase = "roll";
   delete game.offer;
+  game.rolled = false;
+  game.bought = [];
+  game.devCardPlayed = false;
+  // Someone else's Село can hand this player Најдолг пат on another turn; they win when their turn comes.
+  checkWin(game);
 }
