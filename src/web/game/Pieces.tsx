@@ -4,8 +4,8 @@ import type { Pieces as Placed } from "../../rules/turn";
 import { cornerPoint, edgePoints } from "../board/geometry";
 
 /** Shapes in board units, centred on a corner. */
-const house = "M-19 17 V-3 L0 -21 L19 -3 V17 Z";
-const city = "M-30 20 V-4 L-15 -19 L0 -4 V-12 H30 V20 Z";
+const house = "M-23 20 V-4 L0 -25 L23 -4 V20 Z";
+const city = "M-35 23 V-5 L-18 -22 L-1 -5 V-14 H35 V23 Z";
 
 function Road({ edge }: { edge: Edge }) {
   const [a, b] = edgePoints(edge);

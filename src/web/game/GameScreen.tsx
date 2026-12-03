@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { GameView, Intent, PlayerView, RoomInfo, Seat } from "../../protocol";
 import type { Corner } from "../../rules/board";
 import type { Hand as Cards } from "../../rules/setup";
@@ -44,7 +44,12 @@ export function GameScreen({ view, seat, room, sendIntent, error }: GameScreenPr
   const moveKey = `${view.log.length}:${JSON.stringify(view.log.at(-1) ?? null)}`;
   const [picked, setPicked] = useState<{ key: string; picks: Picks }>({ key: moveKey, picks: {} });
   const picks = picked.key === moveKey ? picked.picks : {};
-  const pick = (next: Picks) => setPicked({ key: moveKey, picks: next });
+  const pick = (next: Picks) => {
+    setPicked({ key: moveKey, picks: next });
+    // On a phone the actions sit below the board: bring the board back into view to tap where the piece goes.
+    if (next.piece) board.current?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  const board = useRef<HTMLDivElement>(null);
   const [fact, setFact] = useState<string>();
 
   const spots = useMemo(
@@ -85,7 +90,7 @@ export function GameScreen({ view, seat, room, sendIntent, error }: GameScreenPr
       </header>
       <main className="game">
         <Players game={game} players={players} seat={seat} />
-        <div className="game-board">
+        <div className="game-board" ref={board}>
           <Board numbers={game.numbers} storm={game.storm} selected={selected} onHexTap={onHexTap} corners={corners} edges={edges}>
             <Pieces
               game={game}
@@ -245,7 +250,7 @@ function Actions({ game, players, seat, picks, pick, spots, lastRoll, sendIntent
           </div>
           {picks.piece && (
             <p className="action-hint">
-              Допри бело место на таблата за {pieceWord[picks.piece]}.{" "}
+              {picks.piece === "road" ? "Допри една од сивите линии на таблата." : "Допри бела точка на таблата."}{" "}
               <button type="button" className="link-button" onClick={() => pick({})}>
                 Откажи
               </button>

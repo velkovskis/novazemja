@@ -290,10 +290,6 @@
   touch-action: manipulation;
 }
 
-.btn:hover {
-  background: oklch(0.24 0.02 250 / 0.06);
-}
-
 .btn:active {
   background: oklch(0.24 0.02 250 / 0.12);
 }
@@ -304,12 +300,19 @@
   font-weight: 700;
 }
 
-.btn-primary:hover {
-  background: oklch(0.32 0.02 250);
-}
-
 .btn-primary:active {
   background: oklch(0.18 0.02 250);
+}
+
+@media (hover: hover) {
+  .btn:hover:not(:disabled),
+  .build-option:hover:not(:disabled, [aria-pressed="true"]) {
+    background: oklch(0.24 0.02 250 / 0.06);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: oklch(0.32 0.02 250);
+  }
 }
 
 .btn:disabled {
@@ -494,10 +497,6 @@
   cursor: pointer;
   transition: background-color 150ms ease-out;
   touch-action: manipulation;
-}
-
-.build-option:hover {
-  background: oklch(0.24 0.02 250 / 0.06);
 }
 
 .build-option[aria-pressed="true"] {
