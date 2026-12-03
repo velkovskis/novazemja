@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { hexCorners, hexEdges, hexes } from "./board";
+import { edgeCorners, hexCorners, hexEdges, hexes, ports } from "./board";
 import { newGame } from "./setup";
-import { answerOffer, closeTrade, offerTrade } from "./trade";
+import { answerOffer, bankTrade, closeTrade, offerTrade } from "./trade";
 import { build, endTurn } from "./turn";
 
 const empty = { wood: 0, wool: 0, wheat: 0, marble: 0, ore: 0 };
@@ -127,5 +127,114 @@ describe("offers", () => {
     offerTrade(game, 0, { wood: 1 }, { ore: 1 });
     endTurn(game, 0);
     expect(game.offer).toBeUndefined();
+  });
+});
+
+const port = (name: string) => ports.find((p) => p.name === name)!;
+
+describe("Бит Пазар", () => {
+  test("trades 4 of one resource for 1 of any other", () => {
+    const game = trading();
+    game.hands[0] = { ...empty, wool: 5 };
+
+    bankTrade(game, 0, "wool", "ore");
+    expect(game.hands[0]).toEqual({ ...empty, wool: 1, ore: 1 });
+    expect(() => bankTrade(game, 0, "wool", "ore")).toThrow("You don't have those cards");
+  });
+
+  test("takes a different, real resource, only from the current player after rolling", () => {
+    const game = trading();
+    game.hands = [{ ...empty, wool: 4 }, { ...empty, wool: 4 }, empty];
+
+    expect(() => bankTrade(game, 0, "wool", "wool")).toThrow("Trade different resources");
+    expect(() => bankTrade(game, 0, "gold" as never, "wool")).toThrow("No such resource");
+    expect(() => bankTrade(game, 0, "wool", "gold" as never)).toThrow("No such resource");
+    expect(() => bankTrade(game, 1, "wool", "ore")).toThrow("Not your turn");
+    game.phase = "roll";
+    expect(() => bankTrade(game, 0, "wool", "ore")).toThrow("Not the time to trade");
+  });
+
+  test("the bank cannot give a resource it has run out of", () => {
+    const game = trading();
+    game.hands = [{ ...empty, wool: 4 }, { ...empty, ore: 18 }, empty];
+
+    bankTrade(game, 0, "wool", "ore");
+    expect(game.hands[0]).toEqual({ ...empty, ore: 1 });
+    game.hands[0]!.wool = 4;
+    expect(() => bankTrade(game, 0, "wool", "ore")).toThrow("The bank has no more of that");
+    expect(game.hands[0]).toEqual({ ...empty, wool: 4, ore: 1 });
+  });
+});
+
+describe("Премин", () => {
+  test("a Село on either corner of a 2:1 Премин trades 2 of its resource for 1 of any other", () => {
+    for (const at of edgeCorners(port("Меџитлија").edge)) {
+      const game = trading();
+      game.hands[0] = { ...empty, wheat: 3 };
+      game.settlements[at] = 0;
+
+      bankTrade(game, 0, "wheat", "ore", "Меџитлија");
+      expect(game.hands[0]).toEqual({ ...empty, wheat: 1, ore: 1 });
+      expect(() => bankTrade(game, 0, "wheat", "ore", "Меџитлија")).toThrow("You don't have those cards");
+    }
+  });
+
+  test("a 2:1 Премин takes only its own resource", () => {
+    const game = trading();
+    game.hands[0] = { ...empty, ore: 4 };
+    game.settlements[edgeCorners(port("Меџитлија").edge)[0]] = 0;
+
+    expect(() => bankTrade(game, 0, "ore", "wheat", "Меџитлија")).toThrow("This Премин takes only wheat");
+  });
+
+  test("every 2:1 Премин trades its own resource", () => {
+    expect(ports.map((p) => p.resource).filter((r) => r !== "any").sort()).toEqual(["marble", "ore", "wheat", "wood", "wool"]);
+    for (const { name, resource, edge } of ports) {
+      if (resource === "any") continue;
+      const game = trading();
+      game.hands[0]![resource] = 2;
+      game.settlements[edgeCorners(edge)[1]] = 0;
+      const get = resource === "ore" ? "wood" : "ore";
+
+      bankTrade(game, 0, resource, get, name);
+      expect(game.hands[0]).toEqual({ ...empty, [get]: 1 });
+    }
+  });
+
+  test("a Град on a 3:1 Премин trades 3 of any resource for 1 of another", () => {
+    for (const { name, edge } of ports.filter((p) => p.resource === "any")) {
+      for (const at of edgeCorners(edge)) {
+        const game = trading();
+        game.hands[0] = { ...empty, marble: 3, wool: 2 };
+        game.cities[at] = 0;
+
+        bankTrade(game, 0, "marble", "wood", name);
+        expect(game.hands[0]).toEqual({ ...empty, wool: 2, wood: 1 });
+        expect(() => bankTrade(game, 0, "wool", "wood", name)).toThrow("You don't have those cards");
+      }
+    }
+  });
+
+  test("trading on a Премин without your own building there is rejected", () => {
+    const game = trading();
+    game.hands[0] = { ...empty, wheat: 4 };
+    const [a, b] = edgeCorners(port("Меџитлија").edge);
+
+    expect(() => bankTrade(game, 0, "wheat", "ore", "Меџитлија")).toThrow("You have no building on this Премин");
+    game.settlements[a] = 1;
+    game.cities[b] = 2;
+    expect(() => bankTrade(game, 0, "wheat", "ore", "Меџитлија")).toThrow("You have no building on this Премин");
+    game.settlements[edgeCorners(port("Табановце").edge)[0]] = 0;
+    expect(() => bankTrade(game, 0, "wheat", "ore", "Меџитлија")).toThrow("You have no building on this Премин");
+    expect(() => bankTrade(game, 0, "wheat", "ore", "Нигде")).toThrow("No such Премин");
+    expect(game.hands[0]).toEqual({ ...empty, wheat: 4 });
+  });
+
+  test("the bank cannot give a resource it has run out of", () => {
+    const game = trading();
+    game.hands = [{ ...empty, wheat: 2 }, { ...empty, ore: 19 }, empty];
+    game.settlements[edgeCorners(port("Меџитлија").edge)[0]] = 0;
+
+    expect(() => bankTrade(game, 0, "wheat", "ore", "Меџитлија")).toThrow("The bank has no more of that");
   });
 });
