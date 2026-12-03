@@ -2,6 +2,7 @@ import type { Intent, LogEntry } from "../protocol";
 import type { Rng } from "../rules/board";
 import { placeSetup, type Game } from "../rules/setup";
 import { build, discard, endTurn, moveStorm, roll } from "../rules/turn";
+import { answerOffer, bankTrade, closeTrade, offerTrade } from "../rules/trade";
 
 /** What a rules call adds to the log besides who did what. */
 type Outcome = Omit<LogEntry, "player" | "intent">;
@@ -20,6 +21,10 @@ const handlers: { [T in Intent["type"]]: Handler<T> } = {
   moveStorm: (game, player, { hex, from }, rng) => moveStorm(game, player, hex, from, rng),
   build: (game, player, { piece, at }) => build(game, player, piece, at),
   endTurn: (game, player) => endTurn(game, player),
+  offerTrade: (game, player, { give, get }) => offerTrade(game, player, give, get),
+  answerOffer: (game, player, { accept }) => answerOffer(game, player, accept === true),
+  closeTrade: (game, player, { partner }) => closeTrade(game, player, partner),
+  bankTrade: (game, player, { give, get, port }) => bankTrade(game, player, give, get, port),
 };
 
 /**

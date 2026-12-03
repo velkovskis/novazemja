@@ -20,7 +20,7 @@
  */
 import type { Hand, Game } from "./rules/setup";
 import type { Piece, Production } from "./rules/turn";
-import type { Corner, Edge } from "./rules/board";
+import type { Corner, Edge, Resource } from "./rules/board";
 
 export const colours = ["red", "blue", "orange", "white"] as const;
 export type Colour = (typeof colours)[number];
@@ -32,7 +32,12 @@ export type Intent =
   | { type: "discard"; cards: Partial<Hand> }
   | { type: "moveStorm"; hex: string; from?: number }
   | { type: "build"; piece: Piece; at: Corner | Edge }
-  | { type: "endTurn" };
+  | { type: "endTurn" }
+  | { type: "offerTrade"; give: Partial<Hand>; get: Partial<Hand> }
+  | { type: "answerOffer"; accept: boolean }
+  | { type: "closeTrade"; partner: number }
+  /** Бит Пазар at 4:1, or the rate of the Премин named `port`. */
+  | { type: "bankTrade"; give: Resource; get: Resource; port?: string };
 
 export type ClientMessage =
   | { type: "create"; nickname: string; colour: Colour }
