@@ -37,7 +37,13 @@ export type Intent =
   | { type: "answerOffer"; accept: boolean }
   | { type: "closeTrade"; partner: number }
   /** Бит Пазар at 4:1, or the rate of the Премин named `port`. */
-  | { type: "bankTrade"; give: Resource; get: Resource; port?: string };
+  | { type: "bankTrade"; give: Resource; get: Resource; port?: string }
+  /** The server draws the card; the log entry does not say which. */
+  | { type: "buyDevCard" }
+  | { type: "playDevCard"; card: "knight" }
+  | { type: "playDevCard"; card: "roadBuilding"; roads: Edge[] }
+  | { type: "playDevCard"; card: "yearOfPlenty"; resources: [Resource, Resource] }
+  | { type: "playDevCard"; card: "monopoly"; resource: Resource };
 
 export type ClientMessage =
   | { type: "create"; nickname: string; colour: Colour }
@@ -63,8 +69,12 @@ export type LogEntry = { player: number; intent: Intent; dice?: [number, number]
 export const perPlayerSecrets = ["hands", "devCards"] as const satisfies readonly (keyof Game)[];
 type PerPlayerSecret = (typeof perPlayerSecrets)[number];
 
-/** The game as one player sees it: in each of `perPlayerSecrets`, other players' entries are counts; `deck` is only its size. */
-export type GameView = Omit<Game, PerPlayerSecret | "deck"> & { deck: DevCard[] | number } & {
+/**
+ * The game as one player sees it: in each of `perPlayerSecrets`, other players' entries are counts; `deck` is only its size;
+ * `bought` is only its size unless it is your turn. `points` is each player's score as you may know it: yours in full,
+ * others' without their hidden Знаменитости. Everything shows once the game is over.
+ */
+export type GameView = Omit<Game, PerPlayerSecret | "deck" | "bought"> & { deck: DevCard[] | number; bought: DevCard[] | number; points: number[] } & {
   [K in PerPlayerSecret]: (Game[K][number] | number)[];
 };
 

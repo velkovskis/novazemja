@@ -1,3 +1,4 @@
+import { Database } from "bun:sqlite";
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -318,4 +319,81 @@ test("the server serves the built frontend, with index.html for app routes", asy
   }
   // Paths outside the build dir get the app, not the file.
   expect(await (await fetch(`${server.url}/..%2F..%2Fsoba.db`)).text()).toContain("Нова земја");
+});
+
+/** Stops the server, changes the stored game of `room` with `change`, restarts and rejoins every seat. */
+async function doctor(room: string, tokens: string[], players: Client[], change: (game: Game) => void) {
+  server.stop();
+  await Promise.all(players.map((p) => p.closed));
+  const db = new Database(join(dir, "soba.db"));
+  const { data } = db.query<{ data: string }, [string]>("SELECT data FROM rooms WHERE id = ?").get(room)!;
+  const stored = JSON.parse(data);
+  change(stored.game);
+  db.query("UPDATE rooms SET data = ? WHERE id = ?").run(JSON.stringify(stored), room);
+  db.close();
+  restart();
+  return Promise.all(
+    tokens.map(async (token) => {
+      const client = await connect();
+      client.send({ type: "rejoin", room, token });
+      await client.next("state");
+      return client;
+    }),
+  );
+}
+
+test("a player buys and plays Развојни карти; the others see only counts and public points", async () => {
+  const { room, tokens, players } = await startedGame();
+  const before = await playSetup(players);
+  const base = before[0]!.game!.points[0]!;
+  const [ana, bojan] = await doctor(room, tokens, players, (game) => {
+    game.phase = "build";
+    game.rolled = true;
+    game.hands[0] = { wood: 0, marble: 0, wool: 1, wheat: 1, ore: 1 };
+    game.deck = ["victoryPoint"];
+    game.devCards[0] = ["yearOfPlenty"];
+  });
+
+  ana!.send({ type: "intent", intent: { type: "buyDevCard" } });
+  const mine = await ana!.state(({ log }) => log.at(-1)?.intent.type === "buyDevCard");
+  expect(mine.game!.devCards[0]).toEqual(["yearOfPlenty", "victoryPoint"]);
+  expect(mine.game!.bought).toEqual(["victoryPoint"]);
+  expect(mine.game!.points[0]).toBe(base + 1);
+  expect(mine.log.at(-1)).toEqual({ player: 0, intent: { type: "buyDevCard" } });
+
+  const theirs = await bojan!.state(({ log }) => log.at(-1)?.intent.type === "buyDevCard");
+  expect(theirs.game!.devCards[0]).toBe(2);
+  expect(theirs.game!.bought).toBe(1);
+  expect(theirs.game!.points[0]).toBe(base);
+  expect(theirs.game!.deck).toBe(0);
+  expect(JSON.stringify(theirs)).not.toContain("victoryPoint");
+
+  ana!.send({ type: "intent", intent: { type: "playDevCard", card: "yearOfPlenty", resources: ["ore", "ore"] } });
+  const played = await bojan!.state(({ log }) => log.at(-1)?.intent.type === "playDevCard");
+  expect(played.game!.devCards[0]).toBe(1);
+  expect(played.game!.hands[0]).toBe(2);
+  expect(played.log.at(-1)).toEqual({ player: 0, intent: { type: "playDevCard", card: "yearOfPlenty", resources: ["ore", "ore"] } });
+
+  // The bought Знаменитост can't be played, and a second card this turn is refused.
+  ana!.send({ type: "intent", intent: { type: "playDevCard", card: "monopoly", resource: "ore" } });
+  expect((await ana!.next("error")).message).toBe("One Развојна карта per turn");
+});
+
+test("a Сонце moves the Невреме; the log never says which card was taken", async () => {
+  const { room, tokens, players } = await startedGame();
+  const before = await playSetup(players);
+  const target = Object.entries(before[0]!.game!.settlements).find(([, owner]) => owner === 1)![0];
+  const hex = hexes.find((h) => h.terrain !== "lake" && hexCorners(h).includes(target) && h.name !== before[0]!.game!.storm)!;
+  const [ana, bojan, cveta] = await doctor(room, tokens, players, (game) => {
+    game.devCards[0] = ["knight"];
+    game.hands[1] = { wood: 0, marble: 0, wool: 0, wheat: 0, ore: 1 };
+  });
+
+  ana!.send({ type: "intent", intent: { type: "playDevCard", card: "knight" } });
+  await ana!.state(({ game }) => game?.phase === "storm");
+  ana!.send({ type: "intent", intent: { type: "moveStorm", hex: hex.name, from: 1 } });
+  const views = await Promise.all([ana, bojan, cveta].map((p) => p!.state(({ game }) => game?.storm === hex.name)));
+  expect((views[0]!.game!.hands[0] as Hand).ore).toBeGreaterThanOrEqual(1);
+  expect(views[0]!.game!.knights[0]).toBe(1);
+  for (const view of views) expect(view.log.at(-1)).toEqual({ player: 0, intent: { type: "moveStorm", hex: hex.name, from: 1 } });
 });

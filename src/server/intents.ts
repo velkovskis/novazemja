@@ -3,6 +3,7 @@ import type { Rng } from "../rules/board";
 import { placeSetup, type Game } from "../rules/setup";
 import { build, discard, endTurn, moveStorm, roll } from "../rules/turn";
 import { answerOffer, bankTrade, closeTrade, offerTrade } from "../rules/trade";
+import { buyDevCard, playKnight, playMonopoly, playRoadBuilding, playYearOfPlenty } from "../rules/cards";
 
 /** What a rules call adds to the log besides who did what. */
 type Outcome = Omit<LogEntry, "player" | "intent">;
@@ -25,6 +26,22 @@ const handlers: { [T in Intent["type"]]: Handler<T> } = {
   answerOffer: (game, player, { accept }) => answerOffer(game, player, accept === true),
   closeTrade: (game, player, { partner }) => closeTrade(game, player, partner),
   bankTrade: (game, player, { give, get, port }) => bankTrade(game, player, give, get, port),
+  // The card drawn stays out of the log: only the buyer sees it, in their view.
+  buyDevCard: (game, player, _, rng) => void buyDevCard(game, player, rng),
+  playDevCard: (game, player, intent) => {
+    switch (intent.card) {
+      case "knight":
+        return playKnight(game, player);
+      case "roadBuilding":
+        return playRoadBuilding(game, player, intent.roads);
+      case "yearOfPlenty":
+        return playYearOfPlenty(game, player, intent.resources);
+      case "monopoly":
+        return playMonopoly(game, player, intent.resource);
+      default:
+        throw new Error("Unknown card");
+    }
+  },
 };
 
 /**
