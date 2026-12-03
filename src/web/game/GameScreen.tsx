@@ -76,7 +76,7 @@ export function GameScreen({ view, seat, room, sendIntent, error }: GameScreenPr
 
   let corners: Tappable<Corner> | undefined;
   let edges: Tappable<string> | undefined;
-  let onHexTap = (name: string) => setFact(name === fact ? undefined : name);
+  let onHexTap: ((name: string) => void) | undefined = (name) => setFact(name === fact ? undefined : name);
   let selected = fact;
   if (mine && game.phase === "setup") {
     const { setupAt } = picks;
@@ -102,6 +102,8 @@ export function GameScreen({ view, seat, room, sendIntent, error }: GameScreenPr
     };
     selected = picks.stormHex ?? fact;
   }
+  // While a piece is being placed, a tap that misses its target must not open a fact plate instead.
+  if (corners || edges) onHexTap = undefined;
 
   return (
     <>

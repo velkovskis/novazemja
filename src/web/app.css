@@ -292,6 +292,24 @@ body {
   stroke-linecap: round;
 }
 
+.edge-hit,
+.corner-hit {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.edge-hit {
+  stroke: transparent;
+  stroke-width: 60;
+  stroke-linecap: round;
+  pointer-events: stroke;
+}
+
+.corner-hit {
+  fill: transparent;
+  pointer-events: fill;
+}
+
 .corner-target:focus-visible,
 .edge-target:focus-visible {
   stroke: var(--blaze);
