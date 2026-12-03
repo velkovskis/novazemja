@@ -34,7 +34,7 @@ export type Corner = string;
 export type Edge = string;
 export type Side = "NE" | "E" | "SE" | "SW" | "W" | "NW";
 
-// Corner offsets from a hex centre, clockwise from the top: N, NE, SE, S, SW, NW.
+// Corner offsets from the centre of a Поле, clockwise from the top: N, NE, SE, S, SW, NW.
 const cornerOffsets = [[0, -2], [1, -1], [1, 1], [0, 2], [-1, 1], [-1, -1]] as const;
 // Side i runs from corner i to corner i + 1.
 const sides: readonly Side[] = ["NE", "E", "SE", "SW", "W", "NW"];
@@ -45,7 +45,7 @@ export function hexCorners(hex: Hex): Corner[] {
   return cornerOffsets.map(([dx, dy]) => `${x + dx},${y + dy}`);
 }
 
-/** The six edges of a hex, in the order NE, E, SE, SW, W, NW. */
+/** The six edges of a Поле, in the order NE, E, SE, SW, W, NW. */
 export function hexEdges(hex: Hex): Edge[] {
   const ends = hexCorners(hex);
   return ends.map((corner, i) => [corner, ends[(i + 1) % 6]!].sort().join("|"));
@@ -83,7 +83,7 @@ export type Rng = () => number;
 const tokens = [2, 3, 3, 4, 4, 5, 5, 6, 6, 8, 8, 9, 9, 10, 10, 11, 11, 12];
 const producing = hexes.filter((hex) => hex.terrain !== "lake");
 const neighbourOffsets = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]] as const;
-const red = (n: number | undefined) => n === 6 || n === 8;
+const isSixOrEight = (n: number | undefined) => n === 6 || n === 8;
 
 /** Shuffles the number tokens onto the producing Полиња, keyed by name; re-deals until no two 6s/8s are neighbours. */
 export function dealNumbers(rng: Rng): Record<string, number> {
@@ -93,9 +93,11 @@ export function dealNumbers(rng: Rng): Record<string, number> {
       const j = Math.floor(rng() * (i + 1));
       [deck[i], deck[j]] = [deck[j]!, deck[i]!];
     }
-    const at = new Map(producing.map((hex, i) => [`${hex.q},${hex.r}`, deck[i]]));
+    const tokenAt = new Map(producing.map((hex, i) => [`${hex.q},${hex.r}`, deck[i]]));
     const clash = producing.some(
-      (hex, i) => red(deck[i]) && neighbourOffsets.some(([dq, dr]) => red(at.get(`${hex.q + dq},${hex.r + dr}`))),
+      (hex, i) =>
+        isSixOrEight(deck[i]) &&
+        neighbourOffsets.some(([dq, dr]) => isSixOrEight(tokenAt.get(`${hex.q + dq},${hex.r + dr}`))),
     );
     if (!clash) return Object.fromEntries(producing.map((hex, i) => [hex.name, deck[i]!]));
   }
