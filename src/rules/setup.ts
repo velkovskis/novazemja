@@ -1,4 +1,5 @@
 import { corners, edgeCorners, edges, hexCorners, hexes, type Corner, type Edge, type Resource } from "./board";
+import type { Offer } from "./trade";
 
 export type Hand = Record<Resource, number>;
 
@@ -21,6 +22,8 @@ export type Game = {
   cities: Record<Corner, number>;
   /** Each Пат's owner, by edge. */
   roads: Record<Edge, number>;
+  /** The current player's open trade offer, if any. */
+  offer?: Offer;
 };
 
 export function newGame(players: 3 | 4, numbers: Record<string, number>): Game {
