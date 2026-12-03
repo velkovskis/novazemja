@@ -2,7 +2,8 @@ import { useState } from "react";
 import type { Hand } from "../../rules/setup";
 import { terrainWord } from "../words";
 import { ResourceMark } from "./Cards";
-import { cardCount, resources } from "./logText";
+import { resources } from "../../rules/board";
+import { cardCount } from "./logText";
 
 /** After a 7: pick exactly `owed` cards from `hand` to give back. */
 export function Discard({ hand, owed, onDiscard }: { hand: Hand; owed: number; onDiscard: (cards: Partial<Hand>) => void }) {

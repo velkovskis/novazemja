@@ -1,5 +1,5 @@
-import { edgeCorners, ports, type Resource } from "./board";
-import type { Game, Hand } from "./setup";
+import { edgeCorners, ports, tradeRate, type Resource } from "./board";
+import { bankSupply, type Game, type Hand } from "./setup";
 
 /** The current player's open offer to all other players. */
 export type Offer = {
@@ -82,18 +82,16 @@ export function bankTrade(game: Game, player: number, give: Resource, get: Resou
   const hand = game.hands[player]!;
   if (!Object.hasOwn(hand, give) || !Object.hasOwn(hand, get)) throw new Error("No such resource");
   if (give === get) throw new Error("Trade different resources");
-  let rate = 4;
+  const found = port === undefined ? undefined : ports.find((p) => p.name === port);
   if (port !== undefined) {
-    const premin = ports.find((p) => p.name === port);
-    if (!premin) throw new Error("No such Премин");
-    const owners = edgeCorners(premin.edge).map((corner) => game.settlements[corner] ?? game.cities[corner]);
+    if (!found) throw new Error("No such Премин");
+    const owners = edgeCorners(found.edge).map((corner) => game.settlements[corner] ?? game.cities[corner]);
     if (!owners.includes(player)) throw new Error("You have no building on this Премин");
-    if (premin.resource !== "any" && premin.resource !== give) throw new Error(`This Премин takes only ${premin.resource}`);
-    rate = premin.resource === "any" ? 3 : 2;
+    if (found.resource !== "any" && found.resource !== give) throw new Error(`This Премин takes only ${found.resource}`);
   }
+  const rate = tradeRate(found);
   if (hand[give] < rate) throw new Error("You don't have those cards");
-  // The bank holds 19 of each resource, less what the hands hold.
-  if (game.hands.reduce((n, h) => n + h[get], 0) >= 19) throw new Error("The bank has no more of that");
+  if (bankSupply(game, get) < 1) throw new Error("The bank has no more of that");
   hand[give] -= rate;
   hand[get]++;
 }

@@ -1,16 +1,14 @@
 import type { GameView } from "../../../protocol";
-import type { Edge, Resource } from "../../../rules/board";
-import { isLandmark, type DevCard, type Hand, type Landmark } from "../../../rules/setup";
+import type { Edge } from "../../../rules/board";
+import { isVictoryPointCard, lacking, type DevCard, type Hand, type VictoryPointCard } from "../../../rules/setup";
+import { costs } from "../../../rules/turn";
 import { buildSpots } from "../moves";
 
 /** A Развојна карта that is played (a Знаменитост never is: it counts by itself). */
-export type PlayCard = Exclude<DevCard, Landmark>;
+export type PlayCard = Exclude<DevCard, VictoryPointCard>;
 
 /** The kinds a player plays, in the order their hand shows them. */
 export const playCards: readonly PlayCard[] = ["knight", "roadBuilding", "yearOfPlenty", "monopoly"];
-
-/** The price of a Развојна карта. */
-export const devCardCost: Partial<Hand> = { ore: 1, wool: 1, wheat: 1 };
 
 /** One kind in the hand: how many, how many of those were bought this turn, and whether one may be played now (or why not). */
 export type CardRow = { card: PlayCard; count: number; fresh: number; playable: boolean; why?: string };
@@ -19,7 +17,7 @@ export type CardRow = { card: PlayCard; count: number; fresh: number; playable: 
  * `seat`'s unplayed cards by kind, their Знаменитости, and `note` when no card can be played now for a reason
  * that holds for all of them. A card bought this turn waits for a later turn; before rolling only a Сонце plays.
  */
-export function devCardHand(game: GameView, seat: number): { cards: CardRow[]; landmarks: Landmark[]; note?: string } {
+export function devCardHand(game: GameView, seat: number): { cards: CardRow[]; victoryPoints: VictoryPointCard[]; note?: string } {
   const held = game.devCards[seat] as DevCard[];
   const bought = game.current === seat ? (game.bought as DevCard[]) : [];
   let note: string | undefined;
@@ -38,7 +36,7 @@ export function devCardHand(game: GameView, seat: number): { cards: CardRow[]; l
     const playable = open && why === undefined;
     return [{ card, count, fresh, playable, ...(open && why && { why }) }];
   });
-  return { cards, landmarks: held.filter(isLandmark), ...(note && { note }) };
+  return { cards, victoryPoints: held.filter(isVictoryPointCard), ...(note && { note }) };
 }
 
 /** Edges where `seat`'s next free Пат from a Патна екипа may go, after the ones already `picked`. */
@@ -51,9 +49,6 @@ export function roadBuildingSpots(game: GameView, seat: number, picked: readonly
 /** Why `hand` can't buy a Развојна карта: the cards it still lacks, or an empty deck. Undefined when it can. */
 export function buyBlock(game: GameView, hand: Hand): { short: Partial<Hand> } | { empty: true } | undefined {
   if (game.deck === 0) return { empty: true };
-  const short: Partial<Hand> = {};
-  for (const [resource, n] of Object.entries(devCardCost) as [Resource, number][]) {
-    if (hand[resource] < n) short[resource] = n - hand[resource];
-  }
+  const short = lacking(hand, costs.devCard);
   return Object.keys(short).length ? { short } : undefined;
 }

@@ -3,11 +3,11 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Colour } from "../../protocol";
-import { startServer, type SobaServer } from "../../server/server";
+import { startServer, type RoomServer } from "../../server/server";
 import { RoomClient, tokenKey, type RoomSnapshot, type TokenStore } from "./roomClient";
 
 let dir: string;
-let server: SobaServer;
+let server: RoomServer;
 let port: number;
 const clients: RoomClient[] = [];
 

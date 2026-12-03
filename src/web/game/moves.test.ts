@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { edgeCorners, hexCorners, hexEdges, hexes } from "../../rules/board";
 import { newGame } from "../../rules/setup";
-import { buildSpots, cardTaken, setupCorners, setupRoads, shortOf, stormVictims } from "./moves";
+import { buildSpots, cardTaken, setupCorners, setupRoads, stormVictims } from "./moves";
 
 const hex = (name: string) => hexes.find((h) => h.name === name)!;
 const at = (i: number) => hexCorners(hex("Скопско Поле"))[i]!;
@@ -60,13 +60,6 @@ describe("building", () => {
 
     for (const name of ["Осогово", "Шар Планина", "Злетово", "Маврово"]) game.settlements[hexCorners(hex(name))[0]!] = 0;
     expect(buildSpots(game, 0, "settlement")).toEqual([]);
-  });
-
-  test("names the cards still missing for a piece", () => {
-    const hand = { wood: 1, wool: 0, wheat: 1, marble: 0, ore: 5 };
-    expect(shortOf(hand, "settlement")).toEqual({ marble: 1, wool: 1 });
-    expect(shortOf(hand, "city")).toEqual({ wheat: 1 });
-    expect(shortOf({ ...hand, marble: 1 }, "road")).toEqual({});
   });
 });
 

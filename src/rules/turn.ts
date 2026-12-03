@@ -1,13 +1,15 @@
 import { checkWin, updateLongestRoad } from "./awards";
 import { edgeCorners, edges, hexCorners, hexes, type Corner, type Edge, type Resource, type Rng } from "./board";
-import { checkSettlementSpot, type Game, type Hand } from "./setup";
+import { bankSupply, checkSettlementSpot, owned, type Game, type Hand } from "./setup";
 
 export type Piece = "road" | "settlement" | "city";
 
-export const costs: Record<Piece, Partial<Hand>> = {
+/** What each piece, and a Развојна карта, costs. */
+export const costs: Record<Piece | "devCard", Partial<Hand>> = {
   road: { wood: 1, marble: 1 },
   settlement: { wood: 1, marble: 1, wool: 1, wheat: 1 },
   city: { wheat: 2, ore: 3 },
+  devCard: { ore: 1, wool: 1, wheat: 1 },
 };
 /** How many of each piece a player owns. */
 export const pieces: Record<Piece, number> = { road: 15, settlement: 5, city: 4 };
@@ -47,7 +49,7 @@ export function roll(game: Game, player: number, dice: [number, number]): Produc
   const left: Partial<Record<Resource, number>> = {};
   for (const resource of new Set(owed.map((p) => p.resource))) {
     const due = owed.filter((p) => p.resource === resource);
-    const bank = 19 - game.hands.reduce((n, hand) => n + hand[resource], 0);
+    const bank = bankSupply(game, resource);
     const short = due.reduce((n, p) => n + p.amount, 0) > bank;
     left[resource] = short && new Set(due.map((p) => p.player)).size > 1 ? 0 : bank;
   }
@@ -102,7 +104,6 @@ export function moveStorm(game: Game, player: number, hexName: string, from: num
   game.hands[player]![taken]++;
 }
 
-const owned = (board: Record<string, number>, player: number) => Object.values(board).filter((owner) => owner === player).length;
 const ownRoadAt = (game: Pieces, player: number, corner: Corner) =>
   Object.entries(game.roads).some(([edge, owner]) => owner === player && edgeCorners(edge).includes(corner));
 

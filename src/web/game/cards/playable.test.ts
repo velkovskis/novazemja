@@ -18,7 +18,7 @@ describe("the player's Развојни карти", () => {
         { card: "knight", count: 2, fresh: 1, playable: true },
         { card: "monopoly", count: 1, fresh: 1, playable: false, why: "Купена сега: се игра од следниот потег." },
       ],
-      landmarks: ["Стоби"],
+      victoryPoints: ["Стоби"],
     });
   });
 

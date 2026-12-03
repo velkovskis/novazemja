@@ -1,6 +1,6 @@
 import { corners, edgeCorners, edges, hexCorners, hexes, type Corner, type Edge, type Resource } from "../../rules/board";
 import { checkSettlementSpot, type Hand } from "../../rules/setup";
-import { checkPlacement, costs, type Piece, type Pieces } from "../../rules/turn";
+import { checkPlacement, type Piece, type Pieces } from "../../rules/turn";
 
 /** Whether `check` (a rules check that throws) lets the move through. */
 function allowed(check: () => void): boolean {
@@ -22,15 +22,6 @@ export const setupRoads = (game: Pieces, settlement: Corner): Edge[] =>
 /** Where `player` may put `piece`, cards aside: edges for a Пат, corners for a Село or Град. */
 export const buildSpots = (game: Pieces, player: number, piece: Piece): string[] =>
   (piece === "road" ? edges : corners).filter((at) => allowed(() => checkPlacement(game, player, piece, at)));
-
-/** The cards `hand` lacks to pay for `piece`; empty when it can. */
-export function shortOf(hand: Hand, piece: Piece): Partial<Hand> {
-  const short: Partial<Hand> = {};
-  for (const [resource, n] of Object.entries(costs[piece]) as [Resource, number][]) {
-    if (hand[resource] < n) short[resource] = n - hand[resource];
-  }
-  return short;
-}
 
 /** The other players with a Село or Град on the Поле `hexName`, whom the Невреме could take a card from. */
 export function stormVictims(game: Pieces, player: number, hexName: string): number[] {

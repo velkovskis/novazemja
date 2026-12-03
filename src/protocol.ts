@@ -25,6 +25,9 @@ import type { Corner, Edge, Resource } from "./rules/board";
 export const colours = ["red", "blue", "orange", "white"] as const;
 export type Colour = (typeof colours)[number];
 
+/** Whether `seat` is the Домаќин's: whoever made the Соба sits first. */
+export const isHost = (seat: number | undefined) => seat === 0;
+
 /** A move in the game, sent by the player making it. Each `type` maps to one rules function. */
 export type Intent =
   | { type: "placeSetup"; settlement: Corner; road: Edge }
