@@ -9,29 +9,29 @@ const spots = ["Осогово", "Шар Планина", "Злетово", "М�
 
 describe("setup order", () => {
   test("3 players place 1, 2, 3, 3, 2, 1, then player 1's turn starts", () => {
-    const game = newGame(3);
+    const game = newGame(3, {});
     const order = [0, 1, 2, 2, 1, 0];
 
     order.forEach((player, i) => {
       expect(game).toMatchObject({ phase: "setup", current: player });
       placeSetup(game, player, ...spots[i]!);
     });
-    expect(game).toMatchObject({ phase: "turn", current: 0 });
+    expect(game).toMatchObject({ phase: "roll", current: 0 });
   });
 
   test("4 players place 1, 2, 3, 4, 4, 3, 2, 1, then player 1's turn starts", () => {
-    const game = newGame(4);
+    const game = newGame(4, {});
     const order = [0, 1, 2, 3, 3, 2, 1, 0];
 
     order.forEach((player, i) => {
       expect(game).toMatchObject({ phase: "setup", current: player });
       placeSetup(game, player, ...spots[i]!);
     });
-    expect(game).toMatchObject({ phase: "turn", current: 0 });
+    expect(game).toMatchObject({ phase: "roll", current: 0 });
   });
 
   test("rejects a player placing out of turn, and setup moves once setup is over", () => {
-    const game = newGame(3);
+    const game = newGame(3, {});
     expect(() => placeSetup(game, 1, ...spots[0]!)).toThrow();
 
     [0, 1, 2, 2, 1, 0].forEach((player, i) => placeSetup(game, player, ...spots[i]!));
@@ -44,14 +44,14 @@ describe("setup placement", () => {
   const [sideNE, sideE, , , sideW] = hexEdges(hex("Скопско Поле"));
 
   test("rejects a Село on a corner that already has a building", () => {
-    const game = newGame(3);
+    const game = newGame(3, {});
     placeSetup(game, 0, north!, sideNE!);
 
     expect(() => placeSetup(game, 1, north!, sideNE!)).toThrow();
   });
 
   test("rejects a Село on a corner next to another building", () => {
-    const game = newGame(3);
+    const game = newGame(3, {});
     placeSetup(game, 0, north!, sideNE!);
 
     expect(() => placeSetup(game, 1, northEast!, sideE!)).toThrow();
@@ -60,14 +60,14 @@ describe("setup placement", () => {
   });
 
   test("rejects a Село or Пат off the map", () => {
-    const game = newGame(3);
+    const game = newGame(3, {});
 
     expect(() => placeSetup(game, 0, "99,99", sideNE!)).toThrow("Not on the map");
     expect(() => placeSetup(game, 0, north!, [north!, "99,99"].sort().join("|"))).toThrow("Not on the map");
   });
 
   test("rejects a Пат that does not touch the Село just placed", () => {
-    const game = newGame(3);
+    const game = newGame(3, {});
 
     expect(() => placeSetup(game, 0, north!, sideW!)).toThrow();
     expect(game.settlements).toEqual({});
@@ -76,7 +76,7 @@ describe("setup placement", () => {
 
 describe("starting resources", () => {
   test("each second Село gives one resource per producing Поле it touches, and an Езеро gives nothing", () => {
-    const game = newGame(3);
+    const game = newGame(3, {});
     placeSetup(game, 0, ...northOf("Осогово"));
     placeSetup(game, 1, ...northOf("Злетово"));
     placeSetup(game, 2, ...northOf("Маврово"));
