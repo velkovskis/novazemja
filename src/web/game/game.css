@@ -609,3 +609,14 @@
 .log-paid strong {
   font-weight: 700;
 }
+
+.action-hint.stolen {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.action-pick {
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+}

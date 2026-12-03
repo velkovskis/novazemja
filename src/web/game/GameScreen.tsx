@@ -5,13 +5,14 @@ import type { Hand as Cards } from "../../rules/setup";
 import { costs, type Piece } from "../../rules/turn";
 import { Board, type Tappable } from "../board/Board";
 import { errorText } from "../errors";
+import { terrainWord } from "../words";
 import { FactPlate } from "../FactPlate";
 import { CardList, Hand } from "./Cards";
 import { Dice } from "./Dice";
 import { Discard } from "./Discard";
 import { Log } from "./Log";
 import { cardCount } from "./logText";
-import { buildSpots, setupCorners, setupRoads, shortOf, stormVictims } from "./moves";
+import { buildSpots, cardTaken, setupCorners, setupRoads, shortOf, stormVictims } from "./moves";
 import { Pieces } from "./Pieces";
 import { Players } from "./Players";
 import { turnStatus } from "./status";
@@ -44,13 +45,26 @@ export function GameScreen({ view, seat, room, sendIntent, error }: GameScreenPr
   const moveKey = `${view.log.length}:${JSON.stringify(view.log.at(-1) ?? null)}`;
   const [picked, setPicked] = useState<{ key: string; picks: Picks }>({ key: moveKey, picks: {} });
   const picks = picked.key === moveKey ? picked.picks : {};
+  const board = useRef<HTMLDivElement>(null);
   const pick = (next: Picks) => {
     setPicked({ key: moveKey, picks: next });
     // On a phone the actions sit below the board: bring the board back into view to tap where the piece goes.
     if (next.piece) board.current?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
-  const board = useRef<HTMLDivElement>(null);
   const [fact, setFact] = useState<string>();
+
+  // The log never says which card a steal took; thief and victim see it as the change in their own hand.
+  const seen = useRef<{ key: string; hand: Cards; stolen?: string }>({ key: moveKey, hand });
+  if (seen.current.key !== moveKey) {
+    const last = view.log.at(-1);
+    let stolen: string | undefined;
+    if (last?.intent.type === "moveStorm" && last.intent.from !== undefined && (last.player === seat || last.intent.from === seat)) {
+      const taken = cardTaken(seen.current.hand, hand);
+      const word = taken && terrainWord[taken];
+      if (word) stolen = last.player === seat ? `Зеде ${word} од ${players[last.intent.from]?.nickname}.` : `${players[last.player]?.nickname} ти зеде ${word}.`;
+    }
+    seen.current = { key: moveKey, hand, stolen };
+  }
 
   const spots = useMemo(
     () => Object.fromEntries(pieceOrder.map((piece) => [piece, buildSpots(game, seat, piece)])) as Record<Piece, string[]>,
@@ -106,6 +120,7 @@ export function GameScreen({ view, seat, room, sendIntent, error }: GameScreenPr
                 {errorText(error)}
               </p>
             )}
+            {seen.current.stolen && <p className="action-hint stolen">{seen.current.stolen}</p>}
             <Actions game={game} players={players} seat={seat} picks={picks} pick={pick} spots={spots} lastRoll={lastRoll} sendIntent={sendIntent} />
           </section>
           {/* Ticket #11 puts trading (Бит Пазар, Премини, offers to the others) here, next to the build actions. */}
@@ -182,14 +197,18 @@ function Actions({ game, players, seat, picks, pick, spots, lastRoll, sendIntent
       const hex = picks.stormHex;
       if (hex === undefined) {
         return (
-          <p className="action-hint">
-            Допри поле каде оди Невремето. Таму нема да се раѓа додека не се помести. Не може да остане на {game.storm}.
-          </p>
+          <>
+            {dice}
+            <p className="action-hint">
+              Допри поле каде оди Невремето. Таму нема да се раѓа додека не се помести. Не може да остане на {game.storm}.
+            </p>
+          </>
         );
       }
       const victims = stormVictims(game, seat, hex);
       return (
         <>
+          {dice}
           <p className="action-hint">
             Невремето оди на <strong>{hex}</strong>.{victims.length > 0 && " Од кого земаш една карта?"}
           </p>
@@ -249,12 +268,12 @@ function Actions({ game, players, seat, picks, pick, spots, lastRoll, sendIntent
             })}
           </div>
           {picks.piece && (
-            <p className="action-hint">
-              {picks.piece === "road" ? "Допри една од сивите линии на таблата." : "Допри бела точка на таблата."}{" "}
+            <div className="action-row action-pick">
+              <p className="action-hint">{picks.piece === "road" ? "Допри една од сивите линии на таблата." : "Допри бела точка на таблата."}</p>
               <button type="button" className="button button-quiet" onClick={() => pick({})}>
                 Откажи
               </button>
-            </p>
+            </div>
           )}
           <button type="button" className="button button-primary button-wide" onClick={() => sendIntent({ type: "endTurn" })}>
             Заврши го потегот

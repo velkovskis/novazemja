@@ -1,7 +1,8 @@
 import type { Seat } from "../../protocol";
-import type { Corner, Edge } from "../../rules/board";
+import { hexes, type Corner, type Edge } from "../../rules/board";
 import type { Pieces as Placed } from "../../rules/turn";
-import { cornerPoint, edgePoints } from "../board/geometry";
+import { cornerPoint, edgePoints, hexCenter } from "../board/geometry";
+import { Storm } from "../board/glyphs";
 
 /** Shapes in board units, centred on a corner. */
 const house = "M-23 20 V-4 L0 -25 L23 -4 V20 Z";
@@ -25,9 +26,13 @@ function Building({ corner, shape }: { corner: Corner; shape: string }) {
   return <path className="piece-building" d={shape} transform={`translate(${x} ${y})`} />;
 }
 
-/** Every player's Патишта, Села and Градови, in their colours; `ghost` is a Село about to be placed. */
-export function Pieces({ game, players, ghost }: { game: Placed; players: readonly Seat[]; ghost?: { corner: Corner; colour: Seat["colour"] } }) {
+/**
+ * Every player's Патишта, Села and Градови, in their colours; `ghost` is a Село about to be placed.
+ * The Невреме is drawn again on top, where the Board puts it, so pieces on its Поле never hide it.
+ */
+export function Pieces({ game, players, ghost }: { game: Placed & { storm: string }; players: readonly Seat[]; ghost?: { corner: Corner; colour: Seat["colour"] } }) {
   const colour = (owner: number) => players[owner]?.colour;
+  const storm = hexCenter(hexes.find((hex) => hex.name === game.storm)!);
   return (
     <g className="pieces">
       {Object.entries(game.roads).map(([edge, owner]) => (
@@ -50,6 +55,7 @@ export function Pieces({ game, players, ghost }: { game: Placed; players: readon
           <Building corner={ghost.corner} shape={house} />
         </g>
       )}
+      <Storm x={storm.x} y={storm.y - 68} />
     </g>
   );
 }

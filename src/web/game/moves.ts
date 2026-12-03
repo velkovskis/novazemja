@@ -38,3 +38,7 @@ export function stormVictims(game: Pieces, player: number, hexName: string): num
   const owners = hexCorners(hex).map((corner) => game.settlements[corner] ?? game.cities[corner]);
   return [...new Set(owners)].filter((owner): owner is number => owner !== undefined && owner !== player).sort();
 }
+
+/** The resource that moved between two of a player's hands around a steal: their only count that changed. */
+export const cardTaken = (before: Hand, after: Hand): Resource | undefined =>
+  (Object.keys(after) as Resource[]).find((resource) => before[resource] !== after[resource]);

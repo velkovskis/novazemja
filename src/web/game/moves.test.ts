@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { edgeCorners, hexCorners, hexEdges, hexes } from "../../rules/board";
 import { newGame } from "../../rules/setup";
-import { buildSpots, setupCorners, setupRoads, shortOf, stormVictims } from "./moves";
+import { buildSpots, cardTaken, setupCorners, setupRoads, shortOf, stormVictims } from "./moves";
 
 const hex = (name: string) => hexes.find((h) => h.name === name)!;
 const at = (i: number) => hexCorners(hex("Скопско Поле"))[i]!;
@@ -80,5 +80,14 @@ describe("the Невреме", () => {
 
     expect(stormVictims(game, 0, "Скопско Поле")).toEqual([1, 3]);
     expect(stormVictims(game, 0, "Осогово")).toEqual([]);
+  });
+});
+
+describe("a steal", () => {
+  test("shows thief and victim which card changed hands", () => {
+    const before = { wood: 1, wool: 2, wheat: 0, marble: 0, ore: 1 };
+    expect(cardTaken(before, { ...before, wool: 3 })).toBe("wool");
+    expect(cardTaken(before, { ...before, ore: 0 })).toBe("ore");
+    expect(cardTaken(before, before)).toBeUndefined();
   });
 });
