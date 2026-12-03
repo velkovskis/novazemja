@@ -40,7 +40,7 @@ function productionLines(production: Production[], names: readonly string[]): st
   return [...paid.values()].map(({ hex, player, resource, amount }) => `${hex}: ${names[player]} +${amount} ${terrainWord[resource]}`);
 }
 
-function intentText(intent: Intent, name: string, names: readonly string[]): string {
+function intentText(intent: Intent, name: string, names: readonly string[], trade: LogEntry["trade"]): string {
   switch (intent.type) {
     case "placeSetup":
       return `${name} постави Село и Пат кај ${near(intent.settlement)}`;
@@ -59,9 +59,11 @@ function intentText(intent: Intent, name: string, names: readonly string[]): str
     case "offerTrade":
       return `${name} нуди ${cardsText(intent.give)} за ${cardsText(intent.get)}`;
     case "answerOffer":
-      return `${name} ${intent.accept ? "прифаќа" : "одбива"}`;
+      return `${name} ја ${intent.accept ? "прифати" : "одби"} понудата`;
     case "closeTrade":
-      return `${name} се замени со ${names[intent.partner]}`;
+      return trade
+        ? `${name} даде ${cardsText(trade.give)} на ${names[intent.partner]} за ${cardsText(trade.get)}`
+        : `${name} се замени со ${names[intent.partner]}`;
     case "bankTrade": {
       const port = ports.find((p) => p.name === intent.port);
       const rate = !port ? 4 : port.resource === "any" ? 3 : 2;
@@ -79,7 +81,7 @@ function intentText(intent: Intent, name: string, names: readonly string[]): str
 }
 
 /** What one log entry says, as lines of text: the move first, then what any Поле paid. */
-export function logLines({ player, intent, dice, production = [] }: LogEntry, names: readonly string[]): string[] {
+export function logLines({ player, intent, dice, production = [], trade }: LogEntry, names: readonly string[]): string[] {
   const name = names[player]!;
   if (dice) {
     const total = dice[0] + dice[1];
@@ -87,5 +89,5 @@ export function logLines({ player, intent, dice, production = [] }: LogEntry, na
     if (total === 7) return [`${roll}: Невреме!`];
     return [roll, ...(production.length ? productionLines(production, names) : ["Ниедно поле не роди."])];
   }
-  return [intentText(intent, name, names), ...productionLines(production, names)];
+  return [intentText(intent, name, names, trade), ...productionLines(production, names)];
 }
