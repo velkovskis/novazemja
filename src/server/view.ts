@@ -14,5 +14,6 @@ export function gameView(game: Game, seat: number): GameView {
   for (const key of perPlayerSecrets) {
     view[key] = (game[key] as unknown[]).map((secret, player) => (player === seat ? secret : count(secret)));
   }
+  view.deck = game.deck.length;
   return view as GameView;
 }

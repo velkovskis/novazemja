@@ -18,7 +18,7 @@
  *
  * Reconnecting: after a dropped socket or a server restart, open a new socket and send `rejoin`.
  */
-import type { Hand, Game } from "./rules/setup";
+import type { DevCard, Hand, Game } from "./rules/setup";
 import type { Piece, Production } from "./rules/turn";
 import type { Corner, Edge, Resource } from "./rules/board";
 
@@ -60,11 +60,13 @@ export type LogEntry = { player: number; intent: Intent; dice?: [number, number]
  * Fields of `Game` holding each player's secret cards. You see your own; others' show only how many
  * (a record of counts is summed, an array gives its length). Everything shows once the game is over.
  */
-export const perPlayerSecrets = ["hands"] as const satisfies readonly (keyof Game)[];
+export const perPlayerSecrets = ["hands", "devCards"] as const satisfies readonly (keyof Game)[];
 type PerPlayerSecret = (typeof perPlayerSecrets)[number];
 
-/** The game as one player sees it: in each of `perPlayerSecrets`, other players' entries are counts. */
-export type GameView = Omit<Game, PerPlayerSecret> & { [K in PerPlayerSecret]: (Game[K][number] | number)[] };
+/** The game as one player sees it: in each of `perPlayerSecrets`, other players' entries are counts; `deck` is only its size. */
+export type GameView = Omit<Game, PerPlayerSecret | "deck"> & { deck: DevCard[] | number } & {
+  [K in PerPlayerSecret]: (Game[K][number] | number)[];
+};
 
 /** Everything one player sees of their Соба. The Домаќин is seat 0. */
 export type PlayerView = RoomInfo & { seat: number; game: GameView | null; log: LogEntry[] };
