@@ -147,6 +147,7 @@ export function endTurn(game: Game, player: number): void {
   if (player !== game.current) throw new Error("Not your turn");
   game.current = (player + 1) % game.hands.length;
   game.phase = "roll";
+  delete game.offer;
   game.rolled = false;
   game.bought = [];
   game.devCardPlayed = false;

@@ -1,4 +1,5 @@
 import { corners, edgeCorners, edges, hexCorners, hexes, type Corner, type Edge, type Resource } from "./board";
+import type { Offer } from "./trade";
 
 export type Hand = Record<Resource, number>;
 
@@ -43,6 +44,8 @@ export type Game = {
   longestRoad: number | null;
   /** Who holds Сончева страна, if anyone. */
   largestArmy: number | null;
+  /** The current player's open trade offer, if any. */
+  offer?: Offer;
 };
 
 const deck: readonly DevCard[] = [
