@@ -111,10 +111,13 @@ Pointy-top hexagons drawn at 95% of their size so the ground shows between them;
 - Corner and edge targets (for later tickets): white dots with an ink ring; translucent ink bars.
 
 ### Buttons
-Secondary pill: white, 2 px ink border, 44 px tall; hover and active tint with ink.
+Secondary pill: white, 2 px ink border, 44 px tall; hover and active tint with ink. Primary pill (`.button-primary`): solid ink with white text, 48 px tall; one per screen, for the step that moves the Соба on (Направи Соба, Влези, Почни ја играта). Quiet (`.button-quiet`): underlined ink-soft text, for the Домаќин's „Заврши ја Собата“, which always asks once more inline. Disabled: no border, faint ink tint, ink-soft text.
 
 ### Fact plate
 White plate, place name as title, terrain glyph in a terrain-coloured disc, terrain word and number, the fact sentence, and „Извор“ when the fact has a source. Empty state invites the player to tap a Поле.
+
+### Соба screens (`src/web/App.tsx`, `src/web/room/`)
+One white panel per step (create, join, waiting, full, started, ended, missing), with the map and fact plate under it on a phone and beside it on a laptop, so players can explore the country while they wait. Colours are picked from four tiles (swatch, colour word; a taken one is dashed and names its owner). The waiting list is four ruled rows with a swatch, nickname and pill tags („ти“, „Домаќин“); a free seat is a dashed swatch. The link sits on a ground-tinted strip with one Share (or Copy) button. Refusals show on a faint slate strip; a lost connection is a slate bar at the top.
 
 ## Do's and Don'ts
 
