@@ -59,8 +59,14 @@ export type Seat = { nickname: string; colour: Colour; connected: boolean };
 /** A Соба as anyone may see it before joining. */
 export type RoomInfo = { room: string; players: Seat[]; started: boolean };
 
-/** One applied intent, in order. `dice` is set on a roll; `production` on a roll and on a second setup Село. */
-export type LogEntry = { player: number; intent: Intent; dice?: [number, number]; production?: Production[] };
+/** Најдолг пат or Сончева страна changing hands after a move: `from` the old holder `to` the new one (null: nobody). */
+export type AwardChange = { award: "longestRoad" | "largestArmy"; from: number | null; to: number | null };
+
+/**
+ * One applied intent, in order. `dice` is set on a roll; `production` on a roll and on a second setup Село;
+ * `awards` when the move made an award change hands.
+ */
+export type LogEntry = { player: number; intent: Intent; dice?: [number, number]; production?: Production[]; awards?: AwardChange[] };
 
 /**
  * Fields of `Game` holding each player's secret cards. You see your own; others' show only how many

@@ -1,4 +1,4 @@
-import type { Intent, LogEntry } from "../protocol";
+import type { AwardChange, Intent, LogEntry } from "../protocol";
 import type { Rng } from "../rules/board";
 import { placeSetup, type Game } from "../rules/setup";
 import { build, discard, endTurn, moveStorm, roll } from "../rules/turn";
@@ -48,12 +48,17 @@ const handlers: { [T in Intent["type"]]: Handler<T> } = {
 };
 
 /**
- * Applies `intent` by `player` and returns the game after it with its log entry.
+ * Applies `intent` by `player` and returns the game after it with its log entry, which says when an award changed hands.
  * Throws if the rules refuse it; `game` itself is never changed.
  */
 export function applyIntent(game: Game, player: number, intent: Intent, rng: Rng): { game: Game; entry: LogEntry } {
   if (typeof intent !== "object" || intent === null || !Object.hasOwn(handlers, intent.type)) throw new Error("Unknown intent");
   const next = structuredClone(game);
   const handler = handlers[intent.type] as Handler<Intent["type"]>;
-  return { game: next, entry: { player, intent, ...handler(next, player, intent, rng) } };
+  const entry: LogEntry = { player, intent, ...handler(next, player, intent, rng) };
+  const awards = (["longestRoad", "largestArmy"] as const).flatMap((award): AwardChange[] =>
+    game[award] === next[award] ? [] : [{ award, from: game[award], to: next[award] }],
+  );
+  if (awards.length) entry.awards = awards;
+  return { game: next, entry };
 }

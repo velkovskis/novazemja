@@ -1,6 +1,6 @@
 import { perPlayerSecrets, type GameView } from "../protocol";
 import { points } from "../rules/awards";
-import type { Game } from "../rules/setup";
+import { isLandmark, type Game } from "../rules/setup";
 
 /** How many cards a secret holds: the length of a list, or the sum of a record of counts. */
 function count(secret: unknown): number {
@@ -19,7 +19,7 @@ export function gameView(game: Game, seat: number): GameView {
   view.deck = game.deck.length;
   if (seat !== game.current) view.bought = game.bought.length;
   view.points = score.map((n, player) =>
-    player === seat ? n : n - game.devCards[player]!.filter((card) => card === "victoryPoint").length,
+    player === seat ? n : n - game.devCards[player]!.filter(isLandmark).length,
   );
   return view as GameView;
 }
