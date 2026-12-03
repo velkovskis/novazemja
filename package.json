@@ -1,0 +1,9 @@
+{
+  "name": "novazemja",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "bun test"
+  }
+}
