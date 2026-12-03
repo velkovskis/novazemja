@@ -16,6 +16,10 @@ colors:
   field-lake: "oklch(0.8 0.07 228)"
   storm-slate: "oklch(0.36 0.03 260)"
   storm-bolt: "oklch(0.88 0.16 95)"
+  player-blue: "oklch(0.5 0.14 255)"
+  player-orange: "oklch(0.75 0.15 65)"
+  player-purple: "oklch(0.62 0.17 330)"
+  player-black: "oklch(0.3 0.02 260)"
 typography:
   title:
     fontFamily: "Fira Sans Condensed, Roboto Condensed, Arial Narrow, sans-serif"
@@ -72,6 +76,9 @@ The board is a hiking map of the country, waymarked the way Macedonian mountain 
 
 ### Terrain
 One flat field colour per terrain (`field-*`), mid-light so ink text passes 4.5:1 on all of them. A terrain is never told by colour alone: each field also carries its in-house glyph (tree, ball of wool, wheat ear, marble block, pick, waves).
+
+### Players
+Four player colours (`player-*`): сина, портокалова, виолетова, црна. Their lightness steps apart (black 0.3, blue 0.5, purple 0.62, orange 0.75), so the four stay apart under the common colour blindnesses; none is red or white, which the waymarks own. Pieces sit on fields with an ink edge, and a player is always named next to their swatch.
 
 ### Named Rules
 - Red and white belong to waymarks and border barriers only.

@@ -64,7 +64,7 @@ function until(client: RoomClient, where: (s: RoomSnapshot) => boolean): Promise
 async function host(store = storage()) {
   const client = tab(store);
   await until(client, (s) => !!s.online);
-  client.create("Ана", "red");
+  client.create("Ана", "purple");
   const { roomId } = await until(client, (s) => s.status === "seated" && s.room !== undefined);
   return { client, room: roomId!, store };
 }
@@ -90,7 +90,7 @@ test("someone opening the link sees who is in the Соба, joins, and everyone 
   const { client: ana, room } = await host();
   const bojan = tab(storage(), room);
   const peeked = await until(bojan, (s) => s.status === "joining");
-  expect(peeked.room?.players.map((p) => p.colour)).toEqual(["red"]);
+  expect(peeked.room?.players.map((p) => p.colour)).toEqual(["purple"]);
 
   bojan.join("Бојан", "blue");
   expect((await until(bojan, (s) => s.view !== undefined)).seat).toBe(1);
@@ -124,13 +124,13 @@ test("a fifth player sees the Соба is full, and is refused if they try anywa
   const { room } = await host();
   await guest(room, "Бојан", "blue");
   await guest(room, "Цвета", "orange");
-  await guest(room, "Дане", "white");
+  await guest(room, "Дане", "black");
 
   const fifth = tab(storage(), room);
   const { room: info } = await until(fifth, (s) => s.status === "joining");
   expect(info?.players).toHaveLength(4);
 
-  fifth.join("Ема", "white");
+  fifth.join("Ема", "black");
   expect((await until(fifth, (s) => s.error !== undefined)).error).toBe("Собата е полна");
   expect(fifth.getSnapshot().status).toBe("joining");
 });

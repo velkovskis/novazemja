@@ -4,7 +4,7 @@ import { newGame } from "../../rules/setup";
 import { turnStatus } from "./status";
 
 const players: Seat[] = [
-  { nickname: "Ана", colour: "red", connected: true },
+  { nickname: "Ана", colour: "purple", connected: true },
   { nickname: "Бојан", colour: "blue", connected: true },
   { nickname: "Цвета", colour: "orange", connected: false },
 ];

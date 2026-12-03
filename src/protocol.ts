@@ -22,7 +22,7 @@ import type { DevCard, Hand, Game } from "./rules/setup";
 import type { Piece, Production } from "./rules/turn";
 import type { Corner, Edge, Resource } from "./rules/board";
 
-export const colours = ["red", "blue", "orange", "white"] as const;
+export const colours = ["blue", "orange", "purple", "black"] as const;
 export type Colour = (typeof colours)[number];
 
 /** Whether `seat` is the Домаќин's: whoever made the Соба sits first. */

@@ -84,12 +84,12 @@ async function connect(url = server.wsUrl): Promise<Client> {
 
 async function createRoom() {
   const host = await connect();
-  host.send({ type: "create", nickname: "Ана", colour: "red" });
+  host.send({ type: "create", nickname: "Ана", colour: "purple" });
   const joined = await host.next("joined");
   return { host, room: joined.room, token: joined.token };
 }
 
-async function joinRoom(room: string, nickname: string, colour: "blue" | "orange" | "white") {
+async function joinRoom(room: string, nickname: string, colour: "blue" | "orange" | "black") {
   const player = await connect();
   player.send({ type: "join", room, nickname, colour });
   const joined = await player.next("joined");
@@ -131,7 +131,7 @@ async function playSetup(players: Client[]) {
 
 test("players create, join and start a Соба", async () => {
   const { host, room } = await createRoom();
-  expect((await host.next("state")).view.players).toEqual([{ nickname: "Ана", colour: "red", connected: true }]);
+  expect((await host.next("state")).view.players).toEqual([{ nickname: "Ана", colour: "purple", connected: true }]);
 
   const b = await joinRoom(room, "Бојан", "blue");
   const c = await joinRoom(room, "Цвета", "orange");
@@ -154,7 +154,7 @@ test("someone opening the link sees who is in the Соба before joining", asyn
     room,
     started: false,
     players: [
-      { nickname: "Ана", colour: "red", connected: true },
+      { nickname: "Ана", colour: "purple", connected: true },
       { nickname: "Бојан", colour: "blue", connected: true },
     ],
   });
@@ -163,20 +163,20 @@ test("someone opening the link sees who is in the Соба before joining", asyn
 test("a taken colour, a fifth player and joining a started game are refused", async () => {
   const { host, room } = await createRoom();
   const taken = await connect();
-  taken.send({ type: "join", room, nickname: "Бојан", colour: "red" });
+  taken.send({ type: "join", room, nickname: "Бојан", colour: "purple" });
   expect((await taken.next("error")).message).toBe("Таа боја е зафатена");
 
   await joinRoom(room, "Бојан", "blue");
   await joinRoom(room, "Цвета", "orange");
-  await joinRoom(room, "Дарко", "white");
+  await joinRoom(room, "Дарко", "black");
   const fifth = await connect();
-  fifth.send({ type: "join", room, nickname: "Ема", colour: "white" });
+  fifth.send({ type: "join", room, nickname: "Ема", colour: "black" });
   expect((await fifth.next("error")).message).toBe("Собата е полна");
 
   host.send({ type: "start" });
   await host.next("state", ({ view }) => view.started);
   const late = await connect();
-  late.send({ type: "join", room, nickname: "Ема", colour: "white" });
+  late.send({ type: "join", room, nickname: "Ема", colour: "black" });
   expect((await late.next("error")).message).toBe("Играта веќе почна");
 });
 
