@@ -64,9 +64,17 @@ export type AwardChange = { award: "longestRoad" | "largestArmy"; from: number |
 
 /**
  * One applied intent, in order. `dice` is set on a roll; `production` on a roll and on a second setup Село;
+ * `trade` on a closed trade: what the current player gave and got (the offer, which closing deletes);
  * `awards` when the move made an award change hands.
  */
-export type LogEntry = { player: number; intent: Intent; dice?: [number, number]; production?: Production[]; awards?: AwardChange[] };
+export type LogEntry = {
+  player: number;
+  intent: Intent;
+  dice?: [number, number];
+  production?: Production[];
+  trade?: { give: Partial<Hand>; get: Partial<Hand> };
+  awards?: AwardChange[];
+};
 
 /**
  * Fields of `Game` holding each player's secret cards. You see your own; others' show only how many

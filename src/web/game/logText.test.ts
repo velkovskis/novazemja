@@ -83,4 +83,16 @@ describe("other moves", () => {
       "Ана даде 4 дрво за 1 руда на Бит Пазар",
     ]);
   });
+
+  test("an offer, its answers and the closed trade say which cards", () => {
+    expect(logLines({ player: 0, intent: { type: "offerTrade", give: { wood: 2 }, get: { wool: 1, ore: 1 } } }, names)).toEqual([
+      "Ана нуди 2 дрво за 1 волна, 1 руда",
+    ]);
+    expect(logLines({ player: 1, intent: { type: "answerOffer", accept: true } }, names)).toEqual(["Бојан ја прифати понудата"]);
+    expect(logLines({ player: 2, intent: { type: "answerOffer", accept: false } }, names)).toEqual(["Цвета ја одби понудата"]);
+    const trade = { give: { wood: 2 }, get: { wool: 1, ore: 1 } };
+    expect(logLines({ player: 0, intent: { type: "closeTrade", partner: 1 }, trade }, names)).toEqual([
+      "Ана даде 2 дрво на Бојан за 1 волна, 1 руда",
+    ]);
+  });
 });

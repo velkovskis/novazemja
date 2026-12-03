@@ -1,0 +1,263 @@
+/* Trading: offers between players, the Бит Пазар and Премини. */
+
+.trade {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.game-panel.trade h2 {
+  margin: 0;
+}
+
+.game-panel h2.trade-from {
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.trade-from .swatch,
+.trade-answer .swatch {
+  width: 1.125rem;
+  height: 1.125rem;
+  border-color: var(--ink);
+}
+
+/* Two toggles: with the players or with the bank. */
+
+.trade-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.375rem;
+}
+
+.trade-tab {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--plate);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+  touch-action: manipulation;
+}
+
+.trade-tab[aria-pressed="true"],
+.trade-choice[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--plate);
+}
+
+@media (hover: hover) {
+  .trade-tab:hover:not([aria-pressed="true"]) {
+    background: oklch(0.24 0.02 250 / 0.06);
+  }
+}
+
+/* One side of a trade: five resource tiles. */
+
+.trade-side {
+  display: grid;
+  gap: 0.375rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.trade-side legend {
+  margin-bottom: 0.375rem;
+  padding: 0;
+  font-weight: 700;
+}
+
+.trade-tiles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trade-count {
+  display: grid;
+  min-width: 0;
+}
+
+.trade-tile {
+  display: grid;
+  justify-items: center;
+  gap: 0.125rem;
+  min-height: 4.5rem;
+  padding: 0.4375rem 0 0.375rem;
+  border: 0;
+  border-radius: 10px;
+  background: var(--terrain);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.trade-count[data-picked] .trade-tile,
+.trade-tile[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+
+/* Faded when it can't be picked; a tile already at its most stays in colour. */
+.trade-count:not([data-picked]) .trade-tile:disabled {
+  background: color-mix(in oklch, var(--terrain) 30%, var(--ground));
+  color: var(--ink-soft);
+}
+
+.trade-tile:disabled {
+  cursor: not-allowed;
+}
+
+.trade-count:not([data-picked]) .trade-tile:disabled .resource-mark {
+  background: transparent;
+}
+
+@media (hover: hover) {
+  .trade-tile:hover:not(:disabled) {
+    background: color-mix(in oklch, var(--terrain) 88%, var(--ink));
+  }
+
+  .trade-less:hover:not(:disabled) {
+    background: oklch(0.24 0.02 250 / 0.06);
+  }
+}
+
+.trade-n {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.trade-count:not([data-picked]) .trade-tile:not([aria-pressed]) .trade-n {
+  color: var(--ink-soft);
+}
+
+.trade-word {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* „−“ sits under its tile, joined to it. */
+.trade-count:has(.trade-less) .trade-tile {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.trade-less {
+  min-height: 2.75rem;
+  border: 2px solid var(--ink);
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+  background: var(--plate);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.trade-less:disabled {
+  border-color: transparent;
+  background: oklch(0.24 0.02 250 / 0.05);
+  color: oklch(0.42 0.02 250 / 0.5);
+  cursor: not-allowed;
+}
+
+/* An open offer: what goes which way. */
+
+.trade-deal {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+  margin: 0;
+}
+
+.trade-deal dt {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.trade-deal dd {
+  margin: 0;
+}
+
+.card-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+}
+
+.card-words-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.card-words .resource-mark {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* Who answered the current player's offer. */
+
+.trade-answers {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trade-answer {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.trade-answer:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.trade-answer-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trade-answer-word {
+  color: var(--ink-soft);
+}
+
+.trade .panel-error {
+  margin: 0;
+}
+
+.trade-answer-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}

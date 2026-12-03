@@ -431,3 +431,27 @@ test("when an award changes hands, everyone's log says who lost it and who took 
     });
   }
 });
+
+test("a trade between two players is logged for everyone with the cards that changed hands", async () => {
+  const { room, tokens, players } = await startedGame();
+  await playSetup(players);
+  const [ana, bojan, cveta] = await doctor(room, tokens, players, (game) => {
+    game.phase = "build";
+    game.rolled = true;
+    game.hands[0] = { wood: 1, marble: 0, wool: 0, wheat: 0, ore: 0 };
+    game.hands[1] = { wood: 0, marble: 0, wool: 1, wheat: 0, ore: 0 };
+  });
+
+  ana!.send({ type: "intent", intent: { type: "offerTrade", give: { wood: 1 }, get: { wool: 1 } } });
+  await bojan!.state(({ game }) => game?.offer !== undefined);
+  bojan!.send({ type: "intent", intent: { type: "answerOffer", accept: true } });
+  await ana!.state(({ game }) => game?.offer?.accepted.includes(1) === true);
+  ana!.send({ type: "intent", intent: { type: "closeTrade", partner: 1 } });
+
+  const views = await Promise.all([ana, bojan, cveta].map((p) => p!.state(({ log }) => log.at(-1)?.intent.type === "closeTrade")));
+  for (const view of views) {
+    expect(view.log.at(-1)).toEqual({ player: 0, intent: { type: "closeTrade", partner: 1 }, trade: { give: { wood: 1 }, get: { wool: 1 } } });
+    expect(view.game!.offer).toBeUndefined();
+  }
+  expect(views[0]!.game!.hands[0]).toEqual({ wood: 0, marble: 0, wool: 1, wheat: 0, ore: 0 });
+});
