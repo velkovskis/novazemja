@@ -59,7 +59,7 @@ export type Seat = { nickname: string; colour: Colour; connected: boolean };
 /** A Соба as anyone may see it before joining. */
 export type RoomInfo = { room: string; players: Seat[]; started: boolean };
 
-/** One applied intent, in order. `dice` and `production` are set on a roll. */
+/** One applied intent, in order. `dice` is set on a roll; `production` on a roll and on a second setup Село. */
 export type LogEntry = { player: number; intent: Intent; dice?: [number, number]; production?: Production[] };
 
 /**
