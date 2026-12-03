@@ -16,6 +16,7 @@ import { buildSpots, cardTaken, setupCorners, setupRoads, shortOf, stormVictims 
 import { Pieces } from "./Pieces";
 import { Players } from "./Players";
 import { turnStatus } from "./status";
+import { Trade } from "./trade/Trade";
 import "./game.css";
 
 export type GameScreenProps = {
@@ -123,7 +124,7 @@ export function GameScreen({ view, seat, room, sendIntent, error }: GameScreenPr
             {seen.current.stolen && <p className="action-hint stolen">{seen.current.stolen}</p>}
             <Actions game={game} players={players} seat={seat} picks={picks} pick={pick} spots={spots} lastRoll={lastRoll} sendIntent={sendIntent} />
           </section>
-          {/* Ticket #11 puts trading (Бит Пазар, Премини, offers to the others) here, next to the build actions. */}
+          <Trade key={game.current} game={game} players={players} seat={seat} sendIntent={sendIntent} />
           {game.phase !== "over" && <Hand hand={hand} />}
           {/* Ticket #12 puts the player's Развојни карти here, under their resource cards. */}
           <FactPlate hexName={selected} number={selected === undefined ? undefined : game.numbers[selected]} />

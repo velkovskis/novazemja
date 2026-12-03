@@ -27,7 +27,12 @@ const handlers: { [T in Intent["type"]]: Handler<T> } = {
   endTurn: (game, player) => endTurn(game, player),
   offerTrade: (game, player, { give, get }) => offerTrade(game, player, give, get),
   answerOffer: (game, player, { accept }) => answerOffer(game, player, accept === true),
-  closeTrade: (game, player, { partner }) => closeTrade(game, player, partner),
+  // The offer was public; the log keeps what changed hands, since closing the trade deletes it.
+  closeTrade: (game, player, { partner }) => {
+    const offer = game.offer;
+    closeTrade(game, player, partner);
+    return { trade: { give: offer!.give, get: offer!.get } };
+  },
   bankTrade: (game, player, { give, get, port }) => bankTrade(game, player, give, get, port),
   // The card drawn stays out of the log: only the buyer sees it, in their view.
   buyDevCard: (game, player, _, rng) => void buyDevCard(game, player, rng),

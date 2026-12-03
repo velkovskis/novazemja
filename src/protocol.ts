@@ -59,8 +59,17 @@ export type Seat = { nickname: string; colour: Colour; connected: boolean };
 /** A Соба as anyone may see it before joining. */
 export type RoomInfo = { room: string; players: Seat[]; started: boolean };
 
-/** One applied intent, in order. `dice` is set on a roll; `production` on a roll and on a second setup Село. */
-export type LogEntry = { player: number; intent: Intent; dice?: [number, number]; production?: Production[] };
+/**
+ * One applied intent, in order. `dice` is set on a roll; `production` on a roll and on a second setup Село;
+ * `trade` on a closed trade: what the current player gave and got (the offer, which closing deletes).
+ */
+export type LogEntry = {
+  player: number;
+  intent: Intent;
+  dice?: [number, number];
+  production?: Production[];
+  trade?: { give: Partial<Hand>; get: Partial<Hand> };
+};
 
 /**
  * Fields of `Game` holding each player's secret cards. You see your own; others' show only how many
