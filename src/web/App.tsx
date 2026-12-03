@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { isHost } from "../protocol";
 import { Board } from "./board/Board";
 import { FactPlate } from "./FactPlate";
 import { GameScreen } from "./game/GameScreen";
@@ -21,7 +22,7 @@ export function App() {
       <div className="app">
         {offline}
         <GameScreen view={room.view} seat={room.seat} room={room.room} sendIntent={room.sendIntent} error={room.error} />
-        {room.seat === 0 && (
+        {isHost(room.seat) && (
           <footer className="room-foot">
             <EndRoom onEnd={room.end} />
           </footer>
@@ -135,7 +136,7 @@ function RoomPanel({ room }: { room: Room }) {
         <section className="panel" aria-labelledby="panel-title">
           <h2 id="panel-title">Собата е завршена</h2>
           <p className="panel-lead">
-            {room.seat === 0 ? "Ја заврши Собата. Таа е избришана за сите." : "Домаќинот ја заврши Собата, или во неа не се играше седум дена."}
+            {isHost(room.seat) ? "Ја заврши Собата. Таа е избришана за сите." : "Домаќинот ја заврши Собата, или во неа не се играше седум дена."}
           </p>
           {newRoom}
         </section>

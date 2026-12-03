@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import type { GameView, Intent, PlayerView, RoomInfo, Seat } from "../../protocol";
 import type { Corner, Edge } from "../../rules/board";
-import type { Hand as Cards } from "../../rules/setup";
+import { lacking, type Hand as Cards } from "../../rules/setup";
 import { costs, type Piece } from "../../rules/turn";
 import { Board, type Tappable } from "../board/Board";
 import { errorText } from "../errors";
@@ -11,13 +11,13 @@ import { CardList, Hand } from "./Cards";
 import { Dice } from "./Dice";
 import { Discard } from "./Discard";
 import { Log } from "./Log";
-import { cardCount } from "./logText";
-import { buildSpots, cardTaken, setupCorners, setupRoads, shortOf, stormVictims } from "./moves";
+import { cardCount, pieceWord } from "./logText";
+import { buildSpots, cardTaken, setupCorners, setupRoads, stormVictims } from "./moves";
 import { Pieces } from "./Pieces";
 import { Players } from "./Players";
 import { turnStatus } from "./status";
 import { Trade } from "./trade/Trade";
-import { DevCards, LandmarkReveal, RoadGhosts } from "./cards/DevCards";
+import { DevCards, VictoryPointReveal, RoadGhosts } from "./cards/DevCards";
 import { roadBuildingSpots, type PlayCard } from "./cards/playable";
 import "./game.css";
 
@@ -31,7 +31,6 @@ export type GameScreenProps = {
 };
 
 const pieceOrder: readonly Piece[] = ["road", "settlement", "city"];
-const pieceWord: Record<Piece, string> = { road: "Пат", settlement: "Село", city: "Град" };
 
 /** What the player has picked on the way to a move; forgotten after every move anyone makes. `card` is a Развојна карта being played. */
 type Picks = { setupAt?: Corner; piece?: Piece; stormHex?: string; card?: PlayCard; roads?: Edge[] };
@@ -77,7 +76,7 @@ export function GameScreen({ view, seat, room, sendIntent, error }: GameScreenPr
 
   let corners: Tappable<Corner> | undefined;
   let edges: Tappable<string> | undefined;
-  let onHexTap = (name: string) => setFact(name === fact ? undefined : name);
+  let onHexTap: ((name: string) => void) | undefined = (name) => setFact(name === fact ? undefined : name);
   let selected = fact;
   if (mine && game.phase === "setup") {
     const { setupAt } = picks;
@@ -103,6 +102,8 @@ export function GameScreen({ view, seat, room, sendIntent, error }: GameScreenPr
     };
     selected = picks.stormHex ?? fact;
   }
+  // While a piece is being placed, a tap that misses its target must not open a fact plate instead.
+  if (corners || edges) onHexTap = undefined;
 
   return (
     <>
@@ -138,7 +139,7 @@ export function GameScreen({ view, seat, room, sendIntent, error }: GameScreenPr
           <Trade key={game.current} game={game} players={players} seat={seat} sendIntent={sendIntent} />
           {game.phase !== "over" && <Hand hand={hand} />}
           {game.phase === "over" ? (
-            <LandmarkReveal game={game} players={players} />
+            <VictoryPointReveal game={game} players={players} />
           ) : (
             <DevCards game={game} seat={seat} hand={hand} picked={picks.card} roads={picks.roads} pick={pick} sendIntent={sendIntent} />
           )}
@@ -258,8 +259,8 @@ function Actions({ game, players, seat, picks, pick, spots, lastRoll, sendIntent
           {dice}
           <div className="build-options" role="group" aria-label="Гради">
             {pieceOrder.map((piece) => {
-              const short = shortOf(hand, piece);
-              const lacking = Object.keys(short).length > 0;
+              const short = lacking(hand, costs[piece]);
+              const cantPay = Object.keys(short).length > 0;
               const nowhere = spots[piece].length === 0;
               return (
                 <button
@@ -267,12 +268,12 @@ function Actions({ game, players, seat, picks, pick, spots, lastRoll, sendIntent
                   type="button"
                   className="build-option"
                   aria-pressed={picks.piece === piece}
-                  disabled={lacking || nowhere}
+                  disabled={cantPay || nowhere}
                   onClick={() => pick(picks.piece === piece ? {} : { piece })}
                 >
                   <span className="build-name">{pieceWord[piece]}</span>
                   <CardList cards={costs[piece]} />
-                  {lacking ? (
+                  {cantPay ? (
                     <span className="build-why">
                       фали <CardList cards={short} />
                     </span>

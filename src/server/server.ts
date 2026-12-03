@@ -1,7 +1,7 @@
 import { stat } from "node:fs/promises";
 import { join, resolve, sep } from "node:path";
 import type { ServerWebSocket } from "bun";
-import { colours, type ClientMessage, type Colour, type PlayerView, type RoomInfo, type ServerMessage } from "../protocol";
+import { colours, isHost, type ClientMessage, type Colour, type PlayerView, type RoomInfo, type ServerMessage } from "../protocol";
 import { dealNumbers, type Rng } from "../rules/board";
 import { newGame } from "../rules/setup";
 import { applyIntent } from "./intents";
@@ -20,7 +20,7 @@ export type ServerOptions = {
   sweepEveryMs?: number;
 };
 
-export type SobaServer = {
+export type RoomServer = {
   /** http://host:port */
   url: string;
   /** The WebSocket endpoint. */
@@ -45,7 +45,7 @@ export function startServer({
   now = Date.now,
   rng = Math.random,
   sweepEveryMs = 60 * 60 * 1000,
-}: ServerOptions): SobaServer {
+}: ServerOptions): RoomServer {
   const store = new RoomStore(dbPath);
   /** Connected sockets by Соба, then seat. */
   const sockets = new Map<string, Map<number, Socket>>();
@@ -153,7 +153,7 @@ export function startServer({
       }
       case "start": {
         const { room, seat } = seated(ws);
-        if (seat !== 0) throw new Refusal("Само Домаќинот ја почнува играта");
+        if (!isHost(seat)) throw new Refusal("Само Домаќинот ја почнува играта");
         if (room.game) throw new Refusal("Играта веќе почна");
         const n = room.players.length;
         if (n !== 3 && n !== 4) throw new Refusal("Потребни се 3 или 4 играчи");
@@ -163,7 +163,7 @@ export function startServer({
       }
       case "end": {
         const { room, seat } = seated(ws);
-        if (seat !== 0) throw new Refusal("Само Домаќинот ја завршува Собата");
+        if (!isHost(seat)) throw new Refusal("Само Домаќинот ја завршува Собата");
         store.delete(room.id);
         return close(room.id);
       }

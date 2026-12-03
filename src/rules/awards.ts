@@ -1,5 +1,5 @@
 import { edgeCorners, type Corner, type Edge } from "./board";
-import { isLandmark, type Game } from "./setup";
+import { isVictoryPointCard, owned, type Game } from "./setup";
 
 /** `player`'s longest unbroken line of Пат: no Пат used twice, never through another player's building. */
 export function roadLength(game: Game, player: number): number {
@@ -45,11 +45,10 @@ export function updateLargestArmy(game: Game, player: number): void {
 
 /** `player`'s points, hidden Знаменитости included: 1 per Село, 2 per Град, 1 per Знаменитост, 2 per award. */
 export function points(game: Game, player: number): number {
-  const owned = (board: Record<string, number>) => Object.values(board).filter((owner) => owner === player).length;
   return (
-    owned(game.settlements) +
-    2 * owned(game.cities) +
-    game.devCards[player]!.filter(isLandmark).length +
+    owned(game.settlements, player) +
+    2 * owned(game.cities, player) +
+    game.devCards[player]!.filter(isVictoryPointCard).length +
     (game.longestRoad === player ? 2 : 0) +
     (game.largestArmy === player ? 2 : 0)
   );

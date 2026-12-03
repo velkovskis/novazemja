@@ -1,5 +1,5 @@
 /** In-house marks for Развојни карти and the awards, on the terrain glyphs' 40 × 40 box centred on 0,0, one stroke weight. */
-export type MarkKind = "knight" | "roadBuilding" | "yearOfPlenty" | "monopoly" | "landmark" | "card";
+export type MarkKind = "knight" | "roadBuilding" | "yearOfPlenty" | "monopoly" | "victoryPoint" | "card";
 
 const rays = Array.from({ length: 8 }, (_, i) => {
   const a = (i * Math.PI) / 4;
@@ -17,7 +17,7 @@ const paths: Record<MarkKind, string> = {
   // A funnel: every card of one kind gathered in.
   monopoly: "M-17 -15 H17 L5 1 V16 L-5 11 V1 Z M-9 -8 H9",
   // A tower with battlements and a gate.
-  landmark: "M-12 17 V-16 H-6 V-11 H-2 V-16 H2 V-11 H6 V-16 H12 V17 Z M-4 17 V9 A4 4 0 0 1 4 9 V17 M-12 -8 H12",
+  victoryPoint: "M-12 17 V-16 H-6 V-11 H-2 V-16 H2 V-11 H6 V-16 H12 V17 Z M-4 17 V9 A4 4 0 0 1 4 9 V17 M-12 -8 H12",
   // A card, for counts of hidden cards.
   card: "M-10 -16 H10 A2 2 0 0 1 12 -14 V14 A2 2 0 0 1 10 16 H-10 A2 2 0 0 1 -12 14 V-14 A2 2 0 0 1 -10 -16 Z M-5 -6 L0 -11 L5 -6 M-5 6 L0 11 L5 6",
 };

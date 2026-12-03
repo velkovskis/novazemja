@@ -14,4 +14,4 @@ export const terrainWord: Record<Terrain, string> = {
 export const portRate = (port: Port) => (port.resource === "any" ? "3:1" : `2:1 ${terrainWord[port.resource]}`);
 
 /** What players read for each player colour. */
-export const colourWord: Record<Colour, string> = { red: "црвена", blue: "сина", orange: "портокалова", white: "бела" };
+export const colourWord: Record<Colour, string> = { blue: "сина", orange: "портокалова", purple: "виолетова", black: "црна" };

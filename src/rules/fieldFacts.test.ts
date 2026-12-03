@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { hexes } from "./board";
-import { fieldFacts, landmarkFacts } from "./fieldFacts";
+import { fieldFacts, victoryPointFacts } from "./fieldFacts";
 
 test("every Поле has its own fact sentence", () => {
   for (const hex of hexes) expect(fieldFacts[hex.name]?.text).toEndWith(".");
@@ -16,5 +16,5 @@ test("a fact names its source when it has one", () => {
 });
 
 test("each of the 5 Знаменитости has a fact", () => {
-  expect(Object.keys(landmarkFacts)).toEqual(["Самуилова тврдина", "Стоби", "Кокино", "Маркови Кули", "Камен мост"]);
+  expect(Object.keys(victoryPointFacts)).toEqual(["Самуилова тврдина", "Стоби", "Кокино", "Маркови Кули", "Камен мост"]);
 });

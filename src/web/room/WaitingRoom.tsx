@@ -1,4 +1,4 @@
-import type { RoomInfo } from "../../protocol";
+import { isHost, type RoomInfo } from "../../protocol";
 import { roomPath } from "../net/useRoom";
 import { EndRoom } from "./EndRoom";
 import { waitingText } from "./roomText";
@@ -6,16 +6,16 @@ import { ShareLink } from "./ShareLink";
 
 /** Who is in the Соба before the game: the link to share, the seats, and the Домаќин's Start and End. */
 export function WaitingRoom({ room, seat, online, onStart, onEnd }: { room: RoomInfo; seat: number; online: boolean; onStart(): void; onEnd(): void }) {
-  const isHost = seat === 0;
+  const host = isHost(seat);
   const count = room.players.length;
-  const { title, hint } = waitingText(count, isHost, room.players[0]?.nickname ?? "Домаќинот");
+  const { title, hint } = waitingText(count, host, room.players[0]?.nickname ?? "Домаќинот");
   // Until there are enough players, inviting them is the job; then starting is.
   const share = count < 4 && <ShareLink url={`${location.origin}${roomPath(room.room)}`} />;
   return (
     <section className="panel" aria-labelledby="waiting-title">
       <h2 id="waiting-title">{title}</h2>
       <p className="panel-lead">{hint}</p>
-      {isHost && count >= 3 && (
+      {host && count >= 3 && (
         <button type="button" className="button button-primary button-wide" onClick={onStart} disabled={!online}>
           Почни ја играта
         </button>
@@ -37,14 +37,14 @@ export function WaitingRoom({ room, seat, online, onStart, onEnd }: { room: Room
               <span className="swatch" aria-hidden />
               <span className="seat-name">{player.nickname}</span>
               {i === seat && <span className="seat-tag">ти</span>}
-              {i === 0 && <span className="seat-tag">Домаќин</span>}
+              {isHost(i) && <span className="seat-tag">Домаќин</span>}
               {!player.connected && <span className="seat-away">не е тука</span>}
             </li>
           );
         })}
       </ol>
       {count === 3 && share}
-      {isHost && (
+      {host && (
         <div className="panel-foot">
           <EndRoom onEnd={onEnd} />
         </div>

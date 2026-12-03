@@ -1,11 +1,9 @@
 import type { Intent, LogEntry } from "../../protocol";
-import { edgeCorners, hexCorners, hexes, ports, type Resource } from "../../rules/board";
+import { edgeCorners, hexCorners, hexes, ports, resources, tradeRate } from "../../rules/board";
 import type { Hand } from "../../rules/setup";
-import type { Production } from "../../rules/turn";
+import type { Piece, Production } from "../../rules/turn";
 import { terrainWord } from "../words";
 import { awardLines } from "./cards/awardText";
-
-export const resources: readonly Resource[] = ["wood", "marble", "wool", "wheat", "ore"];
 
 /** „1 карта“, „3 карти“. */
 export const cardCount = (n: number) => `${n} ${n === 1 ? "карта" : "карти"}`;
@@ -27,7 +25,7 @@ function near(at: string): string {
   return listText(hexes.filter((hex) => ends.every((corner) => hexCorners(hex).includes(corner))).map((hex) => hex.name));
 }
 
-const pieceWord = { road: "Пат", settlement: "Село", city: "Град" } as const;
+export const pieceWord: Record<Piece, string> = { road: "Пат", settlement: "Село", city: "Град" };
 export const cardWord = { knight: "Сонце", roadBuilding: "Патна екипа", yearOfPlenty: "Берба", monopoly: "Откуп" } as const;
 
 /** „Пелагонија: Ана +1 пченица“, one line per Поле and player, a Град's two added to a Село's one. */
@@ -67,8 +65,7 @@ function intentText(intent: Intent, name: string, names: readonly string[], trad
         : `${name} се замени со ${names[intent.partner]}`;
     case "bankTrade": {
       const port = ports.find((p) => p.name === intent.port);
-      const rate = !port ? 4 : port.resource === "any" ? 3 : 2;
-      return `${name} даде ${rate} ${terrainWord[intent.give]} за 1 ${terrainWord[intent.get]} на ${port ? `Премин ${port.name}` : "Бит Пазар"}`;
+      return `${name} даде ${tradeRate(port)} ${terrainWord[intent.give]} за 1 ${terrainWord[intent.get]} на ${port ? `Премин ${port.name}` : "Бит Пазар"}`;
     }
     case "buyDevCard":
       return `${name} купи Развојна карта`;

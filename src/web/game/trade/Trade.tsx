@@ -1,11 +1,11 @@
 import { useState } from "react";
 import type { GameView, Intent, Seat } from "../../../protocol";
-import type { Resource } from "../../../rules/board";
-import type { Hand } from "../../../rules/setup";
+import { resources, type Resource } from "../../../rules/board";
+import { lacking, type Hand } from "../../../rules/setup";
 import { portRate, terrainWord } from "../../words";
 import { ResourceMark } from "../Cards";
-import { cardsText, listText, resources } from "../logText";
-import { bankRates, missing, ownPorts } from "./rates";
+import { cardsText, listText } from "../logText";
+import { bankRates, ownPorts } from "./rates";
 import "./trade.css";
 
 type TradeProps = { game: GameView; players: readonly Seat[]; seat: number; sendIntent(intent: Intent): void };
@@ -72,7 +72,7 @@ function Offering({ game, players, seat, hand, sendIntent }: PartProps) {
   const [get, setGet] = useState<Partial<Hand>>({});
 
   if (offer && !editing) {
-    const lacking = total(missing(hand, offer.give)) > 0;
+    const cantPay = total(lacking(hand, offer.give)) > 0;
     const others = players.flatMap((player, i) => (i === seat ? [] : [{ ...player, i }]));
     return (
       <>
@@ -86,7 +86,7 @@ function Offering({ game, players, seat, hand, sendIntent }: PartProps) {
             <CardWords cards={offer.get} />
           </dd>
         </dl>
-        {lacking && <p className="panel-error">Веќе ги немаш сите карти што ги нудиш. Промени ја понудата.</p>}
+        {cantPay && <p className="panel-error">Веќе ги немаш сите карти што ги нудиш. Промени ја понудата.</p>}
         <ul className="trade-answers" aria-label="Одговори">
           {others.map((player) => {
             const accepted = offer.accepted.includes(player.i);
@@ -95,7 +95,7 @@ function Offering({ game, players, seat, hand, sendIntent }: PartProps) {
                 <span className="swatch" aria-hidden />
                 <span className="trade-answer-name">{player.nickname}</span>
                 {accepted ? (
-                  <button type="button" className="button button-primary" disabled={lacking} onClick={() => sendIntent({ type: "closeTrade", partner: player.i })}>
+                  <button type="button" className="button" disabled={cantPay} onClick={() => sendIntent({ type: "closeTrade", partner: player.i })}>
                     Замени се
                   </button>
                 ) : (
@@ -280,8 +280,8 @@ function BankTrade({ game, seat, hand, sendIntent }: PartProps) {
 function Answer({ game, players, seat, hand, sendIntent }: PartProps) {
   const offer = game.offer!;
   const from = players[game.current]!;
-  const short = missing(hand, offer.get);
-  const lacking = total(short) > 0;
+  const short = lacking(hand, offer.get);
+  const cantPay = total(short) > 0;
   const accepted = offer.accepted.includes(seat);
   const declined = offer.declined.includes(seat);
   return (
@@ -300,7 +300,7 @@ function Answer({ game, players, seat, hand, sendIntent }: PartProps) {
           <CardWords cards={offer.get} />
         </dd>
       </dl>
-      {lacking && (
+      {cantPay && (
         <p className="action-hint">
           Немаш доволно: фали {cardsText(short)}.
         </p>
@@ -310,7 +310,7 @@ function Answer({ game, players, seat, hand, sendIntent }: PartProps) {
           type="button"
           className="button trade-choice"
           aria-pressed={accepted}
-          disabled={lacking && !accepted}
+          disabled={cantPay && !accepted}
           onClick={() => sendIntent({ type: "answerOffer", accept: true })}
         >
           Прифати

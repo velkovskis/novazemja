@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { hexCorners, hexEdges, hexes } from "./board";
+import { edges, hexCorners, hexEdges, hexes } from "./board";
 import { newGame } from "./setup";
 import { buyDevCard, playKnight, playMonopoly, playRoadBuilding, playYearOfPlenty } from "./cards";
 import { build, endTurn, moveStorm, roll } from "./turn";
@@ -159,6 +159,17 @@ describe("Берба", () => {
     playYearOfPlenty(game, 0, ["ore", "wool"]);
     expect(game.hands[0]).toEqual({ ...empty, ore: 1, wool: 1 });
   });
+
+  test("takes exactly 2: fewer or more is refused and keeps the card", () => {
+    const game = rolled();
+    game.devCards[0] = ["yearOfPlenty"];
+    const asks = [[], ["ore"], ["ore", "ore", "ore"], ["ore", "ore", "ore", "ore", "ore", "wheat", "wheat"]];
+    for (const ask of asks) {
+      expect(() => playYearOfPlenty(game, 0, ask as never)).toThrow("Take 2 resources");
+    }
+    expect(game.hands[0]).toEqual(empty);
+    expect(game.devCards[0]).toEqual(["yearOfPlenty"]);
+  });
 });
 
 describe("Откуп", () => {
@@ -196,6 +207,22 @@ describe("Патна екипа", () => {
     expect(game.roads).toEqual({});
     expect(game.devCards[0]).toEqual(["roadBuilding"]);
     expect(() => playRoadBuilding(game, 0, [])).toThrow("Build 1 or 2 Пат");
+  });
+
+  test("1 Пат only when no second one fits", () => {
+    const game = rolled();
+    game.devCards[0] = ["roadBuilding"];
+    game.settlements[corner("Скопско Поле", 0)] = 0;
+    expect(() => playRoadBuilding(game, 0, [side("Скопско Поле", 0)])).toThrow("Build 2 Пат");
+    expect(game.roads).toEqual({});
+    expect(game.devCards[0]).toEqual(["roadBuilding"]);
+
+    // 14 of 15 Пат already out elsewhere: the last one goes alone.
+    const away = edges.filter((edge) => !hexEdges(hex("Скопско Поле")).includes(edge)).slice(0, 14);
+    for (const edge of away) game.roads[edge] = 0;
+    playRoadBuilding(game, 0, [side("Скопско Поле", 0)]);
+    expect(game.roads[side("Скопско Поле", 0)]).toBe(0);
+    expect(game.devCards[0]).toEqual([]);
   });
 });
 

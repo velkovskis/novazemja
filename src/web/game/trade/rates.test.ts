@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { edgeCorners, ports } from "../../../rules/board";
-import { newGame } from "../../../rules/setup";
-import { bankRates, missing } from "./rates";
+import { lacking, newGame } from "../../../rules/setup";
+import { costs } from "../../../rules/turn";
+import { bankRates } from "./rates";
 
 const onPort = (name: string) => edgeCorners(ports.find((p) => p.name === name)!.edge)[0]!;
 
@@ -28,9 +29,11 @@ describe("rates with the bank", () => {
   });
 });
 
-test("an offer can be met only with the cards it asks for", () => {
-  const hand = { wood: 1, marble: 0, wool: 3, wheat: 0, ore: 0 };
+test("the cards a hand lacks, for an offer or a price", () => {
+  const hand = { wood: 1, marble: 0, wool: 3, wheat: 0, ore: 5 };
 
-  expect(missing(hand, { wool: 2 })).toEqual({});
-  expect(missing(hand, { wood: 2, wheat: 1 })).toEqual({ wood: 1, wheat: 1 });
+  expect(lacking(hand, { wool: 2 })).toEqual({});
+  expect(lacking(hand, { wood: 2, wheat: 1 })).toEqual({ wood: 1, wheat: 1 });
+  expect(lacking(hand, costs.settlement)).toEqual({ marble: 1, wheat: 1 });
+  expect(lacking(hand, costs.devCard)).toEqual({ wheat: 1 });
 });

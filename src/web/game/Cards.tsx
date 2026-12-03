@@ -1,8 +1,8 @@
-import type { Resource } from "../../rules/board";
+import { resources, type Resource } from "../../rules/board";
 import type { Hand as Cards } from "../../rules/setup";
 import { TerrainGlyph } from "../board/glyphs";
 import { terrainWord } from "../words";
-import { cardCount, resources } from "./logText";
+import { cardCount } from "./logText";
 
 /** A resource's glyph in its terrain colour: told apart by shape as well as colour. */
 export function ResourceMark({ resource }: { resource: Resource }) {

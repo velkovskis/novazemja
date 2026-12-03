@@ -161,12 +161,21 @@ export function Board({ numbers, storm, selected, onHexTap, corners, edges, chil
         ))}
       </g>
       {children}
+      {/* Wide, invisible hit areas under the marks: on a 360 px phone a board unit is about a third of a pixel. */}
+      {edges?.at.map((edge) => {
+        const [a, b] = edgePoints(edge);
+        return <line key={edge} className="edge-hit" x1={a.x} y1={a.y} x2={b.x} y2={b.y} aria-hidden onClick={() => edges.onTap(edge)} />;
+      })}
       {edges?.at.map((edge) => {
         const [a, b] = edgePoints(edge);
         const tap = () => edges.onTap(edge);
         return (
           <line key={edge} className="edge-target" data-edge={edge} x1={a.x} y1={a.y} x2={b.x} y2={b.y} role="button" tabIndex={0} onClick={tap} onKeyDown={onKeys(tap)} />
         );
+      })}
+      {corners?.at.map((corner) => {
+        const { x, y } = cornerPoint(corner);
+        return <circle key={corner} className="corner-hit" cx={x} cy={y} r={45} aria-hidden onClick={() => corners.onTap(corner)} />;
       })}
       {corners?.at.map((corner) => {
         const { x, y } = cornerPoint(corner);

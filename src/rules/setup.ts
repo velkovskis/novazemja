@@ -4,14 +4,29 @@ import type { Production } from "./turn";
 
 export type Hand = Record<Resource, number>;
 
-/** The 5 Знаменитости, each a real landmark, by name (as in `landmarkFacts`). */
-export const landmarks = ["Самуилова тврдина", "Стоби", "Кокино", "Маркови Кули", "Камен мост"] as const;
-export type Landmark = (typeof landmarks)[number];
+/** How many of `resource` the bank holds: 19 of each, less what the hands hold. */
+export const bankSupply = (game: Pick<Game, "hands">, resource: Resource) => 19 - game.hands.reduce((n, hand) => n + hand[resource], 0);
+
+/** How many pieces on `board` (Села, Градови or Пат, by place) belong to `player`. */
+export const owned = (board: Record<string, number>, player: number) => Object.values(board).filter((owner) => owner === player).length;
+
+/** The cards `hand` lacks to pay `cards`; empty when it has them all. */
+export function lacking(hand: Hand, cards: Partial<Hand>): Partial<Hand> {
+  const short: Partial<Hand> = {};
+  for (const [resource, n] of Object.entries(cards) as [Resource, number][]) {
+    if (hand[resource] < n) short[resource] = n - hand[resource];
+  }
+  return short;
+}
+
+/** The 5 Знаменитости, each a real landmark, by name (as in `victoryPointFacts`). */
+export const victoryPointCards = ["Самуилова тврдина", "Стоби", "Кокино", "Маркови Кули", "Камен мост"] as const;
+export type VictoryPointCard = (typeof victoryPointCards)[number];
 
 /** A Развојна карта: Сонце, Патна екипа, Берба, Откуп, or a Знаменитост, which is its landmark's name. */
-export type DevCard = "knight" | "roadBuilding" | "yearOfPlenty" | "monopoly" | Landmark;
+export type DevCard = "knight" | "roadBuilding" | "yearOfPlenty" | "monopoly" | VictoryPointCard;
 
-export const isLandmark = (card: DevCard): card is Landmark => (landmarks as readonly string[]).includes(card);
+export const isVictoryPointCard = (card: DevCard): card is VictoryPointCard => (victoryPointCards as readonly string[]).includes(card);
 
 /** Plain JSON so the server can store it as is. Players are 0..N-1. */
 export type Game = {
@@ -57,7 +72,7 @@ export type Game = {
 
 const deck: readonly DevCard[] = [
   ...Array<DevCard>(14).fill("knight"),
-  ...landmarks,
+  ...victoryPointCards,
   ...Array<DevCard>(2).fill("roadBuilding"),
   ...Array<DevCard>(2).fill("yearOfPlenty"),
   ...Array<DevCard>(2).fill("monopoly"),

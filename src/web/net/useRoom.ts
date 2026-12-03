@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
-import type { ClientMessage, Colour, Intent } from "../../protocol";
+import type { Colour, Intent } from "../../protocol";
 import { RoomClient, type RoomSnapshot } from "./roomClient";
 
 /** The link to a Соба: `/s/<id>`. */
@@ -8,7 +8,6 @@ export const roomPath = (room: string) => `/s/${room}`;
 export const roomFromPath = (pathname: string) => /^\/s\/([A-Za-z0-9]+)\/?$/.exec(pathname)?.[1];
 
 export type Room = RoomSnapshot & {
-  send(message: ClientMessage): void;
   sendIntent(intent: Intent): void;
   create(nickname: string, colour: Colour): void;
   join(nickname: string, colour: Colour): void;
@@ -49,7 +48,6 @@ export function useRoom(): Room {
   }, [snapshot.roomId]);
 
   const [actions] = useState(() => ({
-    send: (message: ClientMessage) => client.send(message),
     sendIntent: (intent: Intent) => client.sendIntent(intent),
     create: (nickname: string, colour: Colour) => client.create(nickname, colour),
     join: (nickname: string, colour: Colour) => client.join(nickname, colour),

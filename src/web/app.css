@@ -16,10 +16,11 @@
   --storm: oklch(0.36 0.03 260);
   --bolt: oklch(0.88 0.16 95);
 
-  --player-red: oklch(0.5 0.17 15);
-  --player-blue: oklch(0.52 0.14 255);
-  --player-orange: oklch(0.72 0.16 55);
-  --player-white: oklch(0.985 0.004 100);
+  /* Player colours: four hues kept apart by lightness too, so they hold under colour blindness; never red or white (waymarks). */
+  --player-blue: oklch(0.5 0.14 255);
+  --player-orange: oklch(0.75 0.15 65);
+  --player-purple: oklch(0.62 0.17 330);
+  --player-black: oklch(0.3 0.02 260);
 
   color-scheme: light;
   font-family: var(--font);
@@ -52,10 +53,10 @@ body {
 [data-terrain="marble"] { --terrain: var(--marble); }
 [data-terrain="ore"] { --terrain: var(--ore); }
 [data-terrain="lake"] { --terrain: var(--lake); }
-[data-colour="red"] { --colour: var(--player-red); }
 [data-colour="blue"] { --colour: var(--player-blue); }
 [data-colour="orange"] { --colour: var(--player-orange); }
-[data-colour="white"] { --colour: var(--player-white); }
+[data-colour="purple"] { --colour: var(--player-purple); }
+[data-colour="black"] { --colour: var(--player-black); }
 
 /* Page */
 
@@ -290,6 +291,24 @@ body {
   stroke: oklch(0.24 0.02 250 / 0.45);
   stroke-width: 18;
   stroke-linecap: round;
+}
+
+.edge-hit,
+.corner-hit {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.edge-hit {
+  stroke: transparent;
+  stroke-width: 60;
+  stroke-linecap: round;
+  pointer-events: stroke;
+}
+
+.corner-hit {
+  fill: transparent;
+  pointer-events: fill;
 }
 
 .corner-target:focus-visible,

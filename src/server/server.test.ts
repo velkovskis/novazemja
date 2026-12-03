@@ -6,10 +6,10 @@ import { join } from "node:path";
 import type { ClientMessage, GameView, Intent, PlayerView, ServerMessage } from "../protocol";
 import { corners, edgeCorners, edges, hexCorners, hexes, type Resource } from "../rules/board";
 import { checkSettlementSpot, type Game, type Hand } from "../rules/setup";
-import { startServer, type ServerOptions, type SobaServer } from "./server";
+import { startServer, type ServerOptions, type RoomServer } from "./server";
 
 let dir: string;
-let server: SobaServer;
+let server: RoomServer;
 const open: Client[] = [];
 
 /** Stops the server and starts a new one on the same SQLite file, on a new port. */
@@ -84,12 +84,12 @@ async function connect(url = server.wsUrl): Promise<Client> {
 
 async function createRoom() {
   const host = await connect();
-  host.send({ type: "create", nickname: "Ана", colour: "red" });
+  host.send({ type: "create", nickname: "Ана", colour: "purple" });
   const joined = await host.next("joined");
   return { host, room: joined.room, token: joined.token };
 }
 
-async function joinRoom(room: string, nickname: string, colour: "blue" | "orange" | "white") {
+async function joinRoom(room: string, nickname: string, colour: "blue" | "orange" | "black") {
   const player = await connect();
   player.send({ type: "join", room, nickname, colour });
   const joined = await player.next("joined");
@@ -131,7 +131,7 @@ async function playSetup(players: Client[]) {
 
 test("players create, join and start a Соба", async () => {
   const { host, room } = await createRoom();
-  expect((await host.next("state")).view.players).toEqual([{ nickname: "Ана", colour: "red", connected: true }]);
+  expect((await host.next("state")).view.players).toEqual([{ nickname: "Ана", colour: "purple", connected: true }]);
 
   const b = await joinRoom(room, "Бојан", "blue");
   const c = await joinRoom(room, "Цвета", "orange");
@@ -154,7 +154,7 @@ test("someone opening the link sees who is in the Соба before joining", asyn
     room,
     started: false,
     players: [
-      { nickname: "Ана", colour: "red", connected: true },
+      { nickname: "Ана", colour: "purple", connected: true },
       { nickname: "Бојан", colour: "blue", connected: true },
     ],
   });
@@ -163,20 +163,20 @@ test("someone opening the link sees who is in the Соба before joining", asyn
 test("a taken colour, a fifth player and joining a started game are refused", async () => {
   const { host, room } = await createRoom();
   const taken = await connect();
-  taken.send({ type: "join", room, nickname: "Бојан", colour: "red" });
+  taken.send({ type: "join", room, nickname: "Бојан", colour: "purple" });
   expect((await taken.next("error")).message).toBe("Таа боја е зафатена");
 
   await joinRoom(room, "Бојан", "blue");
   await joinRoom(room, "Цвета", "orange");
-  await joinRoom(room, "Дарко", "white");
+  await joinRoom(room, "Дарко", "black");
   const fifth = await connect();
-  fifth.send({ type: "join", room, nickname: "Ема", colour: "white" });
+  fifth.send({ type: "join", room, nickname: "Ема", colour: "black" });
   expect((await fifth.next("error")).message).toBe("Собата е полна");
 
   host.send({ type: "start" });
   await host.next("state", ({ view }) => view.started);
   const late = await connect();
-  late.send({ type: "join", room, nickname: "Ема", colour: "white" });
+  late.send({ type: "join", room, nickname: "Ема", colour: "black" });
   expect((await late.next("error")).message).toBe("Играта веќе почна");
 });
 
@@ -454,4 +454,26 @@ test("a trade between two players is logged for everyone with the cards that cha
     expect(view.game!.offer).toBeUndefined();
   }
   expect(views[0]!.game!.hands[0]).toEqual({ wood: 0, marble: 0, wool: 1, wheat: 0, ore: 0 });
+});
+
+test("the log keeps only the checked fields of an intent, as the rules read them", async () => {
+  const { room, tokens, players } = await startedGame();
+  await playSetup(players);
+  const [ana, bojan, cveta] = await doctor(room, tokens, players, (game) => {
+    game.phase = "build";
+    game.rolled = true;
+    game.hands[0] = { wood: 1, marble: 0, wool: 0, wheat: 0, ore: 0 };
+    game.hands[1] = { wood: 0, marble: 0, wool: 1, wheat: 0, ore: 0 };
+  });
+
+  ana!.send({ type: "intent", intent: { type: "offerTrade", give: { wood: 1 }, get: { wool: 1 }, junk: "x".repeat(1000) } as Intent });
+  await bojan!.state(({ game }) => game?.offer !== undefined);
+  bojan!.send({ type: "intent", intent: { type: "answerOffer", accept: "yes", note: "прифати" } as unknown as Intent });
+
+  const views = await Promise.all([ana, bojan, cveta].map((p) => p!.state(({ log }) => log.at(-1)?.intent.type === "answerOffer")));
+  for (const view of views) {
+    expect(view.log.at(-2)).toEqual({ player: 0, intent: { type: "offerTrade", give: { wood: 1 }, get: { wool: 1 } } });
+    expect(view.log.at(-1)).toEqual({ player: 1, intent: { type: "answerOffer", accept: false } });
+    expect(view.game!.offer!.declined).toEqual([1]);
+  }
 });

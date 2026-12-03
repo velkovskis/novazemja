@@ -17,7 +17,7 @@
   background: var(--bolt);
 }
 
-.card-mark[data-card="landmark"] {
+.card-mark[data-card="victoryPoint"] {
   background: var(--marble);
 }
 
