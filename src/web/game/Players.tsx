@@ -20,7 +20,7 @@ export function Players({ game, players, seat }: { game: GameView; players: read
             data-away={!player.connected || undefined}
             aria-current={i === game.current ? "step" : undefined}
           >
-            <span className="player-swatch" aria-hidden />
+            <span className="swatch" aria-hidden />
             <span className="player-name">
               {player.nickname}
               {i === seat && <span className="player-you"> (ти)</span>}

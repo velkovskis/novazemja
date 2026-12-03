@@ -42,7 +42,7 @@ export function Discard({ hand, owed, onDiscard }: { hand: Hand; owed: number; o
           );
         })}
       </ul>
-      <button type="button" className="btn btn-primary" disabled={picked !== owed} onClick={() => onDiscard(give)}>
+      <button type="button" className="button button-primary button-wide" disabled={picked !== owed} onClick={() => onDiscard(give)}>
         Врати {picked} од {owed}
       </button>
     </div>

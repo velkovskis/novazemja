@@ -84,7 +84,7 @@ export function GameScreen({ view, seat, room, sendIntent, error }: GameScreenPr
       <header className="app-header game-header">
         <h1>Нова земја</h1>
         <p className="status" data-mine={status.mine || undefined} data-colour={players[game.current]?.colour} role="status">
-          <span className="status-swatch" aria-hidden />
+          <span className="swatch" aria-hidden />
           {status.text}
         </p>
       </header>
@@ -102,7 +102,7 @@ export function GameScreen({ view, seat, room, sendIntent, error }: GameScreenPr
         <div className="game-side">
           <section className="game-panel actions" aria-label="Потег">
             {error && (
-              <p className="game-error" role="alert">
+              <p className="panel-error" role="alert">
                 {errorText(error)}
               </p>
             )}
@@ -148,7 +148,7 @@ function Actions({ game, players, seat, picks, pick, spots, lastRoll, sendIntent
       ) : (
         <>
           <p className="action-hint">Сега допри каде оди Патот, до Селото.</p>
-          <button type="button" className="btn" onClick={() => pick({})}>
+          <button type="button" className="button" onClick={() => pick({})}>
             Друго место за Село
           </button>
         </>
@@ -158,7 +158,7 @@ function Actions({ game, players, seat, picks, pick, spots, lastRoll, sendIntent
         <>
           {dice}
           {mine && (
-            <button type="button" className="btn btn-primary btn-roll" onClick={() => sendIntent({ type: "roll" })}>
+            <button type="button" className="button button-primary button-wide roll-button" onClick={() => sendIntent({ type: "roll" })}>
               Фрли ги коцките
             </button>
           )}
@@ -195,7 +195,7 @@ function Actions({ game, players, seat, picks, pick, spots, lastRoll, sendIntent
           </p>
           <div className="action-row">
             {victims.length === 0 ? (
-              <button type="button" className="btn btn-primary" onClick={() => sendIntent({ type: "moveStorm", hex })}>
+              <button type="button" className="button button-primary button-wide" onClick={() => sendIntent({ type: "moveStorm", hex })}>
                 Однеси го тука
               </button>
             ) : (
@@ -203,11 +203,11 @@ function Actions({ game, players, seat, picks, pick, spots, lastRoll, sendIntent
                 <button
                   key={victim}
                   type="button"
-                  className="btn btn-player"
+                  className="button player-button"
                   data-colour={players[victim]?.colour}
                   onClick={() => sendIntent({ type: "moveStorm", hex, from: victim })}
                 >
-                  <span className="player-swatch" aria-hidden />
+                  <span className="swatch" aria-hidden />
                   {players[victim]?.nickname} · {cardCount(game.hands[victim] as number)}
                 </button>
               ))
@@ -251,12 +251,12 @@ function Actions({ game, players, seat, picks, pick, spots, lastRoll, sendIntent
           {picks.piece && (
             <p className="action-hint">
               {picks.piece === "road" ? "Допри една од сивите линии на таблата." : "Допри бела точка на таблата."}{" "}
-              <button type="button" className="link-button" onClick={() => pick({})}>
+              <button type="button" className="button button-quiet" onClick={() => pick({})}>
                 Откажи
               </button>
             </p>
           )}
-          <button type="button" className="btn btn-primary" onClick={() => sendIntent({ type: "endTurn" })}>
+          <button type="button" className="button button-primary button-wide" onClick={() => sendIntent({ type: "endTurn" })}>
             Заврши го потегот
           </button>
         </>
@@ -273,7 +273,7 @@ function Results({ game, players }: { game: GameView; players: readonly Seat[] }
       <ol className="results-list">
         {ranking.map((player) => (
           <li key={player.nickname} data-colour={player.colour}>
-            <span className="player-swatch" aria-hidden />
+            <span className="swatch" aria-hidden />
             <span className="results-name">{player.nickname}</span>
             <span className="results-points">{player.points}</span>
           </li>
