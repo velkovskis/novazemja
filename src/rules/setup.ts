@@ -2,6 +2,9 @@ import { corners, edgeCorners, edges, hexCorners, hexes, type Corner, type Edge,
 
 export type Hand = Record<Resource, number>;
 
+/** A Развојна карта: Сонце, Знаменитост, Патна екипа, Берба, Откуп. */
+export type DevCard = "knight" | "victoryPoint" | "roadBuilding" | "yearOfPlenty" | "monopoly";
+
 /** Plain JSON so the server can store it as is. Players are 0..N-1. */
 export type Game = {
   /** "roll" → "build" → next player's "roll"; a 7 goes "roll" → "discard" (if anyone must) → "storm" → "build". */
@@ -21,7 +24,31 @@ export type Game = {
   cities: Record<Corner, number>;
   /** Each Пат's owner, by edge. */
   roads: Record<Edge, number>;
+  /** Whether the current player has rolled this turn. */
+  rolled: boolean;
+  /** The Развојни карти not yet bought, drawn at random (as good as a shuffled deck). Hidden from everyone. */
+  deck: DevCard[];
+  /** Each player's unplayed Развојни карти, Знаменитости included. Hidden from the others until the game ends. */
+  devCards: DevCard[][];
+  /** The cards the current player bought this turn: they can't be played until a later turn. */
+  bought: DevCard[];
+  /** Whether the current player has played a Развојна карта this turn. */
+  devCardPlayed: boolean;
+  /** How many Сонце each player has played. */
+  knights: number[];
+  /** Who holds Најдолг пат, if anyone. */
+  longestRoad: number | null;
+  /** Who holds Сончева страна, if anyone. */
+  largestArmy: number | null;
 };
+
+const deck: readonly DevCard[] = [
+  ...Array<DevCard>(14).fill("knight"),
+  ...Array<DevCard>(5).fill("victoryPoint"),
+  ...Array<DevCard>(2).fill("roadBuilding"),
+  ...Array<DevCard>(2).fill("yearOfPlenty"),
+  ...Array<DevCard>(2).fill("monopoly"),
+];
 
 export function newGame(players: 3 | 4, numbers: Record<string, number>): Game {
   return {
@@ -34,6 +61,14 @@ export function newGame(players: 3 | 4, numbers: Record<string, number>): Game {
     settlements: {},
     cities: {},
     roads: {},
+    rolled: false,
+    deck: [...deck],
+    devCards: Array.from({ length: players }, () => []),
+    bought: [],
+    devCardPlayed: false,
+    knights: Array<number>(players).fill(0),
+    longestRoad: null,
+    largestArmy: null,
   };
 }
 
