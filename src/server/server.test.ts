@@ -6,10 +6,10 @@ import { join } from "node:path";
 import type { ClientMessage, GameView, Intent, PlayerView, ServerMessage } from "../protocol";
 import { corners, edgeCorners, edges, hexCorners, hexes, type Resource } from "../rules/board";
 import { checkSettlementSpot, type Game, type Hand } from "../rules/setup";
-import { startServer, type ServerOptions, type SobaServer } from "./server";
+import { startServer, type ServerOptions, type RoomServer } from "./server";
 
 let dir: string;
-let server: SobaServer;
+let server: RoomServer;
 const open: Client[] = [];
 
 /** Stops the server and starts a new one on the same SQLite file, on a new port. */
@@ -454,4 +454,26 @@ test("a trade between two players is logged for everyone with the cards that cha
     expect(view.game!.offer).toBeUndefined();
   }
   expect(views[0]!.game!.hands[0]).toEqual({ wood: 0, marble: 0, wool: 1, wheat: 0, ore: 0 });
+});
+
+test("the log keeps only the checked fields of an intent, as the rules read them", async () => {
+  const { room, tokens, players } = await startedGame();
+  await playSetup(players);
+  const [ana, bojan, cveta] = await doctor(room, tokens, players, (game) => {
+    game.phase = "build";
+    game.rolled = true;
+    game.hands[0] = { wood: 1, marble: 0, wool: 0, wheat: 0, ore: 0 };
+    game.hands[1] = { wood: 0, marble: 0, wool: 1, wheat: 0, ore: 0 };
+  });
+
+  ana!.send({ type: "intent", intent: { type: "offerTrade", give: { wood: 1 }, get: { wool: 1 }, junk: "x".repeat(1000) } as Intent });
+  await bojan!.state(({ game }) => game?.offer !== undefined);
+  bojan!.send({ type: "intent", intent: { type: "answerOffer", accept: "yes", note: "прифати" } as unknown as Intent });
+
+  const views = await Promise.all([ana, bojan, cveta].map((p) => p!.state(({ log }) => log.at(-1)?.intent.type === "answerOffer")));
+  for (const view of views) {
+    expect(view.log.at(-2)).toEqual({ player: 0, intent: { type: "offerTrade", give: { wood: 1 }, get: { wool: 1 } } });
+    expect(view.log.at(-1)).toEqual({ player: 1, intent: { type: "answerOffer", accept: false } });
+    expect(view.game!.offer!.declined).toEqual([1]);
+  }
 });
