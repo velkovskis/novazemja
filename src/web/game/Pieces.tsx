@@ -8,7 +8,7 @@ import { Storm } from "../board/glyphs";
 const house = "M-23 20 V-4 L0 -25 L23 -4 V20 Z";
 const city = "M-35 23 V-5 L-18 -22 L-1 -5 V-14 H35 V23 Z";
 
-function Road({ edge }: { edge: Edge }) {
+export function Road({ edge }: { edge: Edge }) {
   const [a, b] = edgePoints(edge);
   // Stop short of the corners, so buildings stay clear.
   const t = 0.2;

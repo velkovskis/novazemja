@@ -26,10 +26,20 @@ function rolled(hand: Partial<typeof empty> = {}) {
 }
 
 describe("buying a Развојна карта", () => {
-  test("the deck is 14 Сонце, 5 Знаменитост, 2 Патна екипа, 2 Берба, 2 Откуп", () => {
+  test("the deck is 14 Сонце, the 5 Знаменитости (each a real landmark), 2 Патна екипа, 2 Берба, 2 Откуп", () => {
     const tally: Record<string, number> = {};
     for (const card of newGame(3, {}).deck) tally[card] = (tally[card] ?? 0) + 1;
-    expect(tally).toEqual({ knight: 14, victoryPoint: 5, roadBuilding: 2, yearOfPlenty: 2, monopoly: 2 });
+    expect(tally).toEqual({
+      knight: 14,
+      "Самуилова тврдина": 1,
+      "Стоби": 1,
+      "Кокино": 1,
+      "Маркови Кули": 1,
+      "Камен мост": 1,
+      roadBuilding: 2,
+      yearOfPlenty: 2,
+      monopoly: 2,
+    });
   });
 
   test("costs руда + волна + пченица and draws a random card from the deck", () => {
@@ -193,8 +203,8 @@ describe("Знаменитост", () => {
   test("is worth a point at once: buying the 10th point wins in the middle of the turn", () => {
     const game = rolled({ ore: 1, wool: 1, wheat: 1 });
     for (const c of far) game.cities[c] = 0;
-    game.devCards[0] = ["victoryPoint"];
-    game.deck = ["victoryPoint"];
+    game.devCards[0] = ["Стоби"];
+    game.deck = ["Кокино"];
 
     buyDevCard(game, 0, () => 0);
     expect(game).toMatchObject({ phase: "over", current: 0 });
@@ -205,7 +215,7 @@ describe("Знаменитост", () => {
     for (const c of far.slice(0, 3)) game.cities[c] = 0;
     game.settlements[corner("Скопско Поле", 0)] = 0;
     game.roads[side("Скопско Поле", 1)] = 0;
-    game.devCards[0] = ["victoryPoint", "victoryPoint"];
+    game.devCards[0] = ["Стоби", "Камен мост"];
 
     build(game, 0, "settlement", corner("Скопско Поле", 2));
     expect(game).toMatchObject({ phase: "over", current: 0 });
@@ -216,7 +226,7 @@ describe("Знаменитост", () => {
     for (const c of far.slice(0, 3)) game.cities[c] = 0;
     game.settlements[corner("Скопско Поле", 0)] = 0;
     game.roads[side("Скопско Поле", 1)] = 0;
-    game.devCards[0] = ["victoryPoint", "knight"];
+    game.devCards[0] = ["Кокино", "knight"];
 
     build(game, 0, "settlement", corner("Скопско Поле", 2));
     expect(game.phase).toBe("build");

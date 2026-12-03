@@ -4,8 +4,14 @@ import type { Production } from "./turn";
 
 export type Hand = Record<Resource, number>;
 
-/** A Развојна карта: Сонце, Знаменитост, Патна екипа, Берба, Откуп. */
-export type DevCard = "knight" | "victoryPoint" | "roadBuilding" | "yearOfPlenty" | "monopoly";
+/** The 5 Знаменитости, each a real landmark, by name (as in `landmarkFacts`). */
+export const landmarks = ["Самуилова тврдина", "Стоби", "Кокино", "Маркови Кули", "Камен мост"] as const;
+export type Landmark = (typeof landmarks)[number];
+
+/** A Развојна карта: Сонце, Патна екипа, Берба, Откуп, or a Знаменитост, which is its landmark's name. */
+export type DevCard = "knight" | "roadBuilding" | "yearOfPlenty" | "monopoly" | Landmark;
+
+export const isLandmark = (card: DevCard): card is Landmark => (landmarks as readonly string[]).includes(card);
 
 /** Plain JSON so the server can store it as is. Players are 0..N-1. */
 export type Game = {
@@ -51,7 +57,7 @@ export type Game = {
 
 const deck: readonly DevCard[] = [
   ...Array<DevCard>(14).fill("knight"),
-  ...Array<DevCard>(5).fill("victoryPoint"),
+  ...landmarks,
   ...Array<DevCard>(2).fill("roadBuilding"),
   ...Array<DevCard>(2).fill("yearOfPlenty"),
   ...Array<DevCard>(2).fill("monopoly"),

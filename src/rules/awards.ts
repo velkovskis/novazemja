@@ -1,5 +1,5 @@
 import { edgeCorners, type Corner, type Edge } from "./board";
-import type { Game } from "./setup";
+import { isLandmark, type Game } from "./setup";
 
 /** `player`'s longest unbroken line of Пат: no Пат used twice, never through another player's building. */
 export function roadLength(game: Game, player: number): number {
@@ -49,7 +49,7 @@ export function points(game: Game, player: number): number {
   return (
     owned(game.settlements) +
     2 * owned(game.cities) +
-    game.devCards[player]!.filter((card) => card === "victoryPoint").length +
+    game.devCards[player]!.filter(isLandmark).length +
     (game.longestRoad === player ? 2 : 0) +
     (game.largestArmy === player ? 2 : 0)
   );

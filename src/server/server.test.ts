@@ -363,14 +363,14 @@ test("a player buys and plays Развојни карти; the others see only c
     game.phase = "build";
     game.rolled = true;
     game.hands[0] = { wood: 0, marble: 0, wool: 1, wheat: 1, ore: 1 };
-    game.deck = ["victoryPoint"];
+    game.deck = ["Кокино"];
     game.devCards[0] = ["yearOfPlenty"];
   });
 
   ana!.send({ type: "intent", intent: { type: "buyDevCard" } });
   const mine = await ana!.state(({ log }) => log.at(-1)?.intent.type === "buyDevCard");
-  expect(mine.game!.devCards[0]).toEqual(["yearOfPlenty", "victoryPoint"]);
-  expect(mine.game!.bought).toEqual(["victoryPoint"]);
+  expect(mine.game!.devCards[0]).toEqual(["yearOfPlenty", "Кокино"]);
+  expect(mine.game!.bought).toEqual(["Кокино"]);
   expect(mine.game!.points[0]).toBe(base + 1);
   expect(mine.log.at(-1)).toEqual({ player: 0, intent: { type: "buyDevCard" } });
 
@@ -379,7 +379,7 @@ test("a player buys and plays Развојни карти; the others see only c
   expect(theirs.game!.bought).toBe(1);
   expect(theirs.game!.points[0]).toBe(base);
   expect(theirs.game!.deck).toBe(0);
-  expect(JSON.stringify(theirs)).not.toContain("victoryPoint");
+  expect(JSON.stringify(theirs)).not.toContain("Кокино");
 
   ana!.send({ type: "intent", intent: { type: "playDevCard", card: "yearOfPlenty", resources: ["ore", "ore"] } });
   const played = await bojan!.state(({ log }) => log.at(-1)?.intent.type === "playDevCard");
@@ -409,6 +409,27 @@ test("a Сонце moves the Невреме; the log never says which card was t
   expect((views[0]!.game!.hands[0] as Hand).ore).toBeGreaterThanOrEqual(1);
   expect(views[0]!.game!.knights[0]).toBe(1);
   for (const view of views) expect(view.log.at(-1)).toEqual({ player: 0, intent: { type: "moveStorm", hex: hex.name, from: 1 } });
+});
+
+test("when an award changes hands, everyone's log says who lost it and who took it", async () => {
+  const { room, tokens, players } = await startedGame();
+  await playSetup(players);
+  const clients = await doctor(room, tokens, players, (game) => {
+    game.devCards[0] = ["knight"];
+    game.knights = [3, 3, 0];
+    game.largestArmy = 1;
+  });
+
+  clients[0]!.send({ type: "intent", intent: { type: "playDevCard", card: "knight" } });
+  const views = await Promise.all(clients.map((p) => p.state(({ game }) => game?.phase === "storm")));
+  for (const view of views) {
+    expect(view.game!.largestArmy).toBe(0);
+    expect(view.log.at(-1)).toEqual({
+      player: 0,
+      intent: { type: "playDevCard", card: "knight" },
+      awards: [{ award: "largestArmy", from: 1, to: 0 }],
+    });
+  }
 });
 
 test("a trade between two players is logged for everyone with the cards that changed hands", async () => {

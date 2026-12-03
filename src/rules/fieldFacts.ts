@@ -1,3 +1,5 @@
+import type { Landmark } from "./setup";
+
 /** One sentence shown when a player taps a Поле or plays a Знаменитост; `source` links where it comes from. */
 export type Fact = { readonly text: string; readonly source?: string };
 
@@ -41,7 +43,7 @@ export const fieldFacts: Readonly<Record<string, Fact>> = {
 };
 
 /** By Знаменитост name. */
-export const landmarkFacts: Readonly<Record<string, Fact>> = {
+export const landmarkFacts: Readonly<Record<Landmark, Fact>> = {
   "Самуилова тврдина": {
     text: "Тврдината над Охрид била седиште на царот Самуил.",
     source: "https://muzejohrid.mk/tsar-samuels-fortress",

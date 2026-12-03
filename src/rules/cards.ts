@@ -1,6 +1,6 @@
 import { checkWin, updateLargestArmy, updateLongestRoad } from "./awards";
 import type { Edge, Resource, Rng } from "./board";
-import type { DevCard, Game } from "./setup";
+import type { DevCard, Game, Landmark } from "./setup";
 import { checkRoad } from "./turn";
 
 /** `player` buys a Развојна карта for руда + волна + пченица and gets a random one from the deck. Throws if the move is illegal. */
@@ -26,7 +26,7 @@ export function buyDevCard(game: Game, player: number, rng: Rng): DevCard {
  * `player` plays `card`: checks they may, runs `effect` (which throws, changing nothing, if the move is illegal),
  * then spends the card. A Сонце may come before rolling; the rest after.
  */
-function play(game: Game, player: number, card: Exclude<DevCard, "victoryPoint">, effect: () => void): void {
+function play(game: Game, player: number, card: Exclude<DevCard, Landmark>, effect: () => void): void {
   if (game.phase !== "build" && !(card === "knight" && game.phase === "roll")) throw new Error("Not the time to play that card");
   if (player !== game.current) throw new Error("Not your turn");
   if (game.devCardPlayed) throw new Error("One Развојна карта per turn");

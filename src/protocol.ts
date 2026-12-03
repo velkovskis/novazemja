@@ -59,9 +59,13 @@ export type Seat = { nickname: string; colour: Colour; connected: boolean };
 /** A Соба as anyone may see it before joining. */
 export type RoomInfo = { room: string; players: Seat[]; started: boolean };
 
+/** Најдолг пат or Сончева страна changing hands after a move: `from` the old holder `to` the new one (null: nobody). */
+export type AwardChange = { award: "longestRoad" | "largestArmy"; from: number | null; to: number | null };
+
 /**
  * One applied intent, in order. `dice` is set on a roll; `production` on a roll and on a second setup Село;
- * `trade` on a closed trade: what the current player gave and got (the offer, which closing deletes).
+ * `trade` on a closed trade: what the current player gave and got (the offer, which closing deletes);
+ * `awards` when the move made an award change hands.
  */
 export type LogEntry = {
   player: number;
@@ -69,6 +73,7 @@ export type LogEntry = {
   dice?: [number, number];
   production?: Production[];
   trade?: { give: Partial<Hand>; get: Partial<Hand> };
+  awards?: AwardChange[];
 };
 
 /**

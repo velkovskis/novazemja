@@ -3,6 +3,7 @@ import { edgeCorners, hexCorners, hexes, ports, type Resource } from "../../rule
 import type { Hand } from "../../rules/setup";
 import type { Production } from "../../rules/turn";
 import { terrainWord } from "../words";
+import { awardLines } from "./cards/awardText";
 
 export const resources: readonly Resource[] = ["wood", "marble", "wool", "wheat", "ore"];
 
@@ -27,7 +28,7 @@ function near(at: string): string {
 }
 
 const pieceWord = { road: "Пат", settlement: "Село", city: "Град" } as const;
-const cardWord = { knight: "Сонце", roadBuilding: "Патна екипа", yearOfPlenty: "Берба", monopoly: "Откуп" } as const;
+export const cardWord = { knight: "Сонце", roadBuilding: "Патна екипа", yearOfPlenty: "Берба", monopoly: "Откуп" } as const;
 
 /** „Пелагонија: Ана +1 пченица“, one line per Поле and player, a Град's two added to a Село's one. */
 function productionLines(production: Production[], names: readonly string[]): string[] {
@@ -80,8 +81,8 @@ function intentText(intent: Intent, name: string, names: readonly string[], trad
   }
 }
 
-/** What one log entry says, as lines of text: the move first, then what any Поле paid. */
-export function logLines({ player, intent, dice, production = [], trade }: LogEntry, names: readonly string[]): string[] {
+/** What one log entry says, as lines of text: the move first, then what any Поле paid and any award that changed hands. */
+export function logLines({ player, intent, dice, production = [], trade, awards = [] }: LogEntry, names: readonly string[]): string[] {
   const name = names[player]!;
   if (dice) {
     const total = dice[0] + dice[1];
@@ -89,5 +90,5 @@ export function logLines({ player, intent, dice, production = [], trade }: LogEn
     if (total === 7) return [`${roll}: Невреме!`];
     return [roll, ...(production.length ? productionLines(production, names) : ["Ниедно поле не роди."])];
   }
-  return [intentText(intent, name, names, trade), ...productionLines(production, names)];
+  return [intentText(intent, name, names, trade), ...productionLines(production, names), ...awardLines(awards, names)];
 }
