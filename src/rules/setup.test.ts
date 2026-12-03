@@ -40,36 +40,36 @@ describe("setup order", () => {
 });
 
 describe("setup placement", () => {
-  const [skopskoNorth, skopskoNorthEast] = hexCorners(hex("Скопско Поле"));
-  const [skopskoNE, skopskoE] = hexEdges(hex("Скопско Поле"));
+  const [north, northEast] = hexCorners(hex("Скопско Поле"));
+  const [sideNE, sideE, , , sideW] = hexEdges(hex("Скопско Поле"));
 
   test("rejects a Село on a corner that already has a building", () => {
     const game = newGame(3);
-    placeSetup(game, 0, skopskoNorth!, skopskoNE!);
+    placeSetup(game, 0, north!, sideNE!);
 
-    expect(() => placeSetup(game, 1, skopskoNorth!, skopskoNE!)).toThrow();
+    expect(() => placeSetup(game, 1, north!, sideNE!)).toThrow();
   });
 
   test("rejects a Село on a corner next to another building", () => {
     const game = newGame(3);
-    placeSetup(game, 0, skopskoNorth!, skopskoNE!);
+    placeSetup(game, 0, north!, sideNE!);
 
-    expect(() => placeSetup(game, 1, skopskoNorthEast!, skopskoE!)).toThrow();
-    expect(game).toMatchObject({ current: 1, settlements: { [skopskoNorth!]: 0 } });
+    expect(() => placeSetup(game, 1, northEast!, sideE!)).toThrow();
+    expect(game.current).toBe(1);
+    expect(game.settlements).toEqual({ [north!]: 0 });
   });
 
   test("rejects a Село or Пат off the map", () => {
     const game = newGame(3);
 
-    expect(() => placeSetup(game, 0, "99,99", skopskoNE!)).toThrow();
-    expect(() => placeSetup(game, 0, skopskoNorth!, [skopskoNorth!, "99,99"].sort().join("|"))).toThrow();
+    expect(() => placeSetup(game, 0, "99,99", sideNE!)).toThrow("Not on the map");
+    expect(() => placeSetup(game, 0, north!, [north!, "99,99"].sort().join("|"))).toThrow("Not on the map");
   });
 
   test("rejects a Пат that does not touch the Село just placed", () => {
     const game = newGame(3);
-    const [, , , , skopskoW] = hexEdges(hex("Скопско Поле"));
 
-    expect(() => placeSetup(game, 0, skopskoNorth!, skopskoW!)).toThrow();
+    expect(() => placeSetup(game, 0, north!, sideW!)).toThrow();
     expect(game.settlements).toEqual({});
   });
 });
