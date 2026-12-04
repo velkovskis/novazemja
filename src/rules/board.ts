@@ -1,6 +1,9 @@
 export type Resource = "wood" | "wool" | "wheat" | "marble" | "ore";
 export type Terrain = Resource | "lake";
 
+/** The 5 resources, in the order players see them. */
+export const resources: readonly Resource[] = ["wood", "marble", "wool", "wheat", "ore"];
+
 /** A Поле: pointy-top, axial (q, r) with r growing southward. */
 export type Hex = { readonly name: string; readonly terrain: Terrain; readonly q: number; readonly r: number };
 
@@ -76,6 +79,9 @@ export const ports: readonly Port[] = [
   port("Меџитлија", "wheat", "Пелагонија", "SE"),
   port("Ќафасан", "any", "Маврово", "SW"),
 ];
+
+/** How many cards the bank takes for one: 2 at a Премин for one resource, 3 at a Премин for any, 4 on the Бит Пазар (no `port`). */
+export const tradeRate = (port?: Port) => (!port ? 4 : port.resource === "any" ? 3 : 2);
 
 /** Random numbers in [0, 1), like Math.random. */
 export type Rng = () => number;
